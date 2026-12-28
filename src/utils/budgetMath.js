@@ -33,10 +33,79 @@ export const getSubscriptionsSummary = (subscriptions = [], baseCurrency = 'UAH'
     };
 };
 
+export const getMonthIncomes = (incomes = [], monthKey, baseCurrency = 'UAH') => {
+    const recurringAll = [];
+    const activeRecurring = [];
+    const monthOneTime = [];
+    let recurringTotal = 0;
+    let oneTimeTotal = 0;
+
+    for (const item of incomes) {
+        if (!item) {
+            continue;
+        }
+        const converted = convertCurrency(item.amount, item.currency, baseCurrency);
+        if (item.is_recurring) {
+            recurringAll.push(item);
+            if (item.is_active !== false) {
+                const startMonth = item.received_at ? getMonthKey(item.received_at) : monthKey;
+                if (!monthKey || startMonth <= monthKey) {
+                    activeRecurring.push(item);
+                    recurringTotal += converted;
+                }
+            }
+        } else if (!monthKey || getMonthKey(item.received_at) === monthKey) {
+            monthOneTime.push(item);
+            oneTimeTotal += converted;
+        }
+    }
+
+    return {
+        recurringAll,
+        activeRecurring,
+        monthOneTime,
+        recurringTotal,
+        oneTimeTotal,
+        total: recurringTotal + oneTimeTotal,
+    };
+};
+
+export const getAvailableMonthBounds = (receipts = [], incomes = [], now = new Date()) => {
+    const currentMonth = getMonthKey(now);
+    let earliest = null;
+
+    for (const item of receipts) {
+        if (!item?.spent_at) {
+            continue;
+        }
+        const key = getMonthKey(item.spent_at);
+        if (key <= currentMonth && (!earliest || key < earliest)) {
+            earliest = key;
+        }
+    }
+
+    for (const item of incomes) {
+        if (!item || item.is_recurring || !item.received_at) {
+            continue;
+        }
+        const key = getMonthKey(item.received_at);
+        if (key <= currentMonth && (!earliest || key < earliest)) {
+            earliest = key;
+        }
+    }
+
+    return {
+        minMonth: earliest || currentMonth,
+        maxMonth: currentMonth,
+        currentMonth,
+    };
+};
+
 export const calculateBudgetSummary = ({
     profile,
     receipts = [],
     subscriptions = [],
+    incomes = [],
     monthKey,
 }) => {
     const baseCurrency = profile?.currency || 'UAH';
@@ -47,6 +116,8 @@ export const calculateBudgetSummary = ({
         subscriptions,
         baseCurrency,
     );
+
+    const { total: incomesTotal } = getMonthIncomes(incomes, monthKey, baseCurrency);
 
     const monthReceipts = receipts.filter((item) => getMonthKey(item.spent_at) === monthKey);
     const prevMonthKey = getPreviousMonthKey(monthKey);
@@ -82,7 +153,8 @@ export const calculateBudgetSummary = ({
         0,
     );
 
-    const spendableBudget = Math.max(0, monthlyBudget - fixedExpenses - subscriptionsTotal);
+    const totalBudget = monthlyBudget + incomesTotal;
+    const spendableBudget = Math.max(0, totalBudget - fixedExpenses - subscriptionsTotal);
     const remainingBudget = spendableBudget - spentThisMonth;
     const remainingDays = getRemainingDaysInMonth(monthKey);
     const safeDailyLimit = remainingBudget > 0 ? remainingBudget / remainingDays : 0;
@@ -100,6 +172,8 @@ export const calculateBudgetSummary = ({
     return {
         baseCurrency,
         monthlyBudget,
+        incomesTotal,
+        totalBudget,
         fixedExpenses,
         subscriptionsTotal,
         spendableBudget,

@@ -61,7 +61,7 @@ export default function ProfileScreen() {
     const theme = useTheme();
     const { lang, t } = useTranslation();
     const { user } = useSelector((state) => state.auth);
-    const { profile, receipts, subscriptions, aliases, selectedMonth } = useSelector(
+    const { profile, receipts, subscriptions, aliases, incomes, selectedMonth } = useSelector(
         (state) => state.budget,
     );
     const themeMode = useSelector((state) => state.theme.mode);
@@ -120,9 +120,10 @@ export default function ProfileScreen() {
             },
             receipts,
             subscriptions,
+            incomes,
             monthKey: selectedMonth,
         });
-    }, [profile, monthlyBudget, fixedExpenses, currency, receipts, subscriptions, selectedMonth]);
+    }, [profile, monthlyBudget, fixedExpenses, currency, receipts, subscriptions, incomes, selectedMonth]);
 
     const animatedPreviewLimit = useAnimatedNumber(livePreview.safeDailyLimit, 280);
     const previewCurrencySymbol = getCurrencySymbol(currency);

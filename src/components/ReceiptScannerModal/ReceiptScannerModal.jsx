@@ -22,6 +22,8 @@ import { parseQuickExpense } from '../../utils/quickInputParser';
 import { parseReceiptScreenshot } from '../../services/receiptParserService';
 import { useSheetSwipeDismiss } from '../../hooks/useSheetSwipeDismiss';
 import { useTranslation } from '../../hooks/useTranslation';
+import { SegmentedPillSwitch } from '../SegmentedPillSwitch/SegmentedPillSwitch';
+import { IncomeForm } from '../IncomeForm/IncomeForm';
 import {
     ModalBackdrop,
     BackdropDismiss,
@@ -29,6 +31,7 @@ import {
     SheetHeader,
     SheetTitle,
     CloseButton,
+    ModeSwitchWrap,
     QuickLineWrap,
     QuickLineInput,
     QuickLineSendBtn,
@@ -86,6 +89,7 @@ const buildDraftFromParsed = (parsed, aliases, defaultCurrency) => {
 const ReceiptScannerContent = ({
     onClose,
     onSaveReceipt,
+    onSaveIncome,
     receipts,
     aliases,
     baseCurrency = 'UAH',
@@ -98,6 +102,7 @@ const ReceiptScannerContent = ({
         sheetAnimatedStyle,
         backdropOpacity,
     } = useSheetSwipeDismiss(onClose);
+    const [entryType, setEntryType] = useState('expense');
     const [step, setStep] = useState('pick');
     const [queue, setQueue] = useState([]);
     const [queueIndex, setQueueIndex] = useState(0);
@@ -107,6 +112,14 @@ const ReceiptScannerContent = ({
     const [saving, setSaving] = useState(false);
 
     const categories = useMemo(() => getLocalizedCategories(lang), [lang]);
+
+    const entryModeOptions = useMemo(
+        () => [
+            { value: 'expense', label: t('scanner.tabExpense') },
+            { value: 'income', label: t('scanner.tabIncome') },
+        ],
+        [t],
+    );
 
     const [draft, setDraft] = useState({
         merchantName: '',
@@ -311,6 +324,14 @@ const ReceiptScannerContent = ({
         }
     };
 
+    const handleSaveIncomeEntry = async (payload) => {
+        if (!onSaveIncome) {
+            return;
+        }
+        await onSaveIncome(payload);
+        onClose();
+    };
+
     const parsedAmount = Number(String(draft.amount).replace(',', '.'));
     const canSave = Boolean(
         draft.merchantName.trim() && Number.isFinite(parsedAmount) && parsedAmount > 0,
@@ -410,7 +431,11 @@ const ReceiptScannerContent = ({
                 <View collapsable={false} {...headerPanHandlers}>
                     <SheetHeader>
                         <SheetTitle>
-                            {step === 'review' ? t('scanner.titleReview') : t('scanner.titlePick')}
+                            {entryType === 'income'
+                                ? t('scanner.titleIncome')
+                                : step === 'review'
+                                  ? t('scanner.titleReview')
+                                  : t('scanner.titlePick')}
                         </SheetTitle>
                         <CloseButton onPress={onClose} accessibilityLabel={t('common.close')}>
                             <Feather name="x" size={18} color={theme.colors.text} />
@@ -422,13 +447,33 @@ const ReceiptScannerContent = ({
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
             >
-                {Boolean(error) && (
+                {step === 'pick' && Boolean(onSaveIncome) && (
+                    <ModeSwitchWrap>
+                        <SegmentedPillSwitch
+                            options={entryModeOptions}
+                            value={entryType}
+                            onChange={setEntryType}
+                            fullWidth
+                            variant="surface"
+                            burstStyle="ripple"
+                        />
+                    </ModeSwitchWrap>
+                )}
+
+                {Boolean(error) && entryType === 'expense' && (
                     <ErrorBox>
                         <ErrorText>{error}</ErrorText>
                     </ErrorBox>
                 )}
 
-                {step === 'pick' && (
+                {step === 'pick' && entryType === 'income' && (
+                    <IncomeForm
+                        defaultCurrency={baseCurrency}
+                        onSave={handleSaveIncomeEntry}
+                    />
+                )}
+
+                {step === 'pick' && entryType === 'expense' && (
                     <>
                         <QuickLineWrap>
                             <QuickLineInput
@@ -684,6 +729,7 @@ export const ReceiptScannerModal = ({
     visible,
     onClose,
     onSaveReceipt,
+    onSaveIncome,
     receipts,
     aliases,
     baseCurrency = 'UAH',
@@ -701,6 +747,7 @@ export const ReceiptScannerModal = ({
                 <ReceiptScannerContent
                     onClose={onClose}
                     onSaveReceipt={onSaveReceipt}
+                    onSaveIncome={onSaveIncome}
                     receipts={receipts}
                     aliases={aliases}
                     baseCurrency={baseCurrency}

@@ -15,7 +15,7 @@ import { triggerSuccessHaptic } from '../../utils/haptics';
 import { useAnimatedNumber } from '../../hooks/useAnimatedNumber';
 import { useTranslation } from '../../hooks/useTranslation';
 import { PopPressable } from '../../components/PopPressable/PopPressable';
-import { OrbitalSandRing } from '../../components/OrbitalSandRing/OrbitalSandRing';
+import { AerodynamicSandFlow } from '../../components/AerodynamicSandFlow/AerodynamicSandFlow';
 import { SubscriptionCard } from '../../components/SubscriptionCard/SubscriptionCard';
 import { SubscriptionModal } from '../../components/SubscriptionModal/SubscriptionModal';
 import {
@@ -26,9 +26,8 @@ import {
     AddPill,
     AddPillText,
     SummaryCard,
-    SummaryTopRow,
-    SummaryHeroCol,
     SummaryLabel,
+    HeroFlowArea,
     HeroAmountRow,
     AmountGroup,
     TotalMonthly,
@@ -60,6 +59,7 @@ export default function SubscriptionsScreen() {
     const [editingSub, setEditingSub] = useState(null);
     const [showInfoBanner, setShowInfoBanner] = useState(true);
     const [settlingBuckets, setSettlingBuckets] = useState({});
+    const [amountBox, setAmountBox] = useState(null);
     const settleTimersRef = useRef({});
 
     useEffect(() => {
@@ -115,6 +115,29 @@ export default function SubscriptionsScreen() {
             return !item.is_active;
         });
     }, [subscriptions, settlingBuckets]);
+
+    const handleAmountLayout = (event) => {
+        const { width, height } = event.nativeEvent.layout;
+        if (width <= 0 || height <= 0) {
+            return;
+        }
+        const nextBox = {
+            x: 18,
+            y: 14,
+            width: Math.round(width),
+            height: Math.round(height),
+        };
+        setAmountBox((prev) => {
+            if (
+                prev &&
+                Math.abs(prev.width - nextBox.width) <= 3 &&
+                Math.abs(prev.height - nextBox.height) <= 2
+            ) {
+                return prev;
+            }
+            return nextBox;
+        });
+    };
 
     const handleOpenNew = () => {
         setEditingSub(null);
@@ -179,33 +202,31 @@ export default function SubscriptionsScreen() {
                     </HeaderRow>
 
                     <SummaryCard>
-                        <SummaryTopRow>
-                            <SummaryHeroCol>
-                                <SummaryLabel>{t('subscriptions.perMonthSeparate')}</SummaryLabel>
-                                <HeroAmountRow>
-                                    <AmountGroup>
-                                        <TotalMonthly>{animatedMonthly}</TotalMonthly>
-                                        <TotalCurrency>{currencySymbol}</TotalCurrency>
-                                    </AmountGroup>
-                                    <ActivePill>
-                                        <ActivePillText>
-                                            {t('subscriptions.activeCount', {
-                                                count: summary.activeCount,
-                                            })}
-                                        </ActivePillText>
-                                    </ActivePill>
-                                </HeroAmountRow>
-                            </SummaryHeroCol>
+                        <SummaryLabel>{t('subscriptions.perMonthSeparate')}</SummaryLabel>
 
-                            <OrbitalSandRing size={74} activeCount={summary.activeCount} />
-                        </SummaryTopRow>
+                        <HeroFlowArea>
+                            <AerodynamicSandFlow obstacle={amountBox} />
+                            <HeroAmountRow>
+                                <AmountGroup onLayout={handleAmountLayout}>
+                                    <TotalMonthly>{animatedMonthly}</TotalMonthly>
+                                    <TotalCurrency>{currencySymbol}</TotalCurrency>
+                                </AmountGroup>
+                                <ActivePill>
+                                    <ActivePillText>
+                                        {t('subscriptions.activeCount', {
+                                            count: summary.activeCount,
+                                        })}
+                                    </ActivePillText>
+                                </ActivePill>
+                            </HeroAmountRow>
+                        </HeroFlowArea>
 
                         <BottomMetaRow>
                             <MetaCol>
                                 <MetaLabel>{t('subscriptions.perYearLabel')}</MetaLabel>
                                 <MetaValue>{`${animatedYearly} ${currencySymbol}`}</MetaValue>
                             </MetaCol>
-                            <MetaCol>
+                            <MetaCol $wide>
                                 <MetaLabel>{t('subscriptions.nextChargeLabel')}</MetaLabel>
                                 <MetaValue numberOfLines={1}>
                                     {nextUpcoming

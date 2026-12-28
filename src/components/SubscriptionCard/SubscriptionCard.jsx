@@ -123,7 +123,11 @@ export const SubscriptionCard = ({
             </InfoCol>
 
             <RightCol>
-                <PriceText>{formatMoney(subscription.amount, subscription.currency)}</PriceText>
+                <PriceText>
+                    {formatMoney(subscription.amount, subscription.currency, {
+                        showDecimals: !Number.isInteger(Number(subscription.amount)),
+                    })}
+                </PriceText>
                 <CycleText>{subPriceLabel}</CycleText>
             </RightCol>
 

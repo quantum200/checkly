@@ -45,19 +45,8 @@ export const SummaryCard = styled.View`
     padding-bottom: 16px;
     border-bottom-width: 1px;
     border-bottom-color: ${(props) => props.theme.colors.divider};
-    gap: 10px;
-`;
-
-export const SummaryTopRow = styled.View`
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-`;
-
-export const SummaryHeroCol = styled.View`
-    flex: 1;
-    gap: 8px;
+    gap: 6px;
+    overflow: visible;
 `;
 
 export const SummaryLabel = styled.Text`
@@ -66,7 +55,20 @@ export const SummaryLabel = styled.Text`
     ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
 `;
 
+export const HeroFlowArea = styled.View`
+    position: relative;
+    margin-left: -18px;
+    margin-right: -18px;
+    padding-left: 18px;
+    padding-right: 18px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+    justify-content: center;
+    min-height: 76px;
+`;
+
 export const HeroAmountRow = styled.View`
+    z-index: 2;
     flex-direction: row;
     align-items: center;
     flex-wrap: wrap;
@@ -116,7 +118,7 @@ export const BottomMetaRow = styled.View`
 `;
 
 export const MetaCol = styled.View`
-    flex: 1;
+    flex: ${(props) => (props.$wide ? 1.55 : 0.85)};
 `;
 
 export const MetaLabel = styled.Text`

@@ -6,6 +6,9 @@ import {
     addReceipt,
     updateReceipt,
     deleteReceipt,
+    addIncome,
+    updateIncome,
+    deleteIncome,
     addSubscription,
     updateSubscription,
     deleteSubscription,
@@ -27,6 +30,7 @@ const initialState = {
     receipts: [],
     subscriptions: [],
     aliases: [],
+    incomes: [],
     selectedMonth: getMonthKey(),
     loading: false,
     saving: false,
@@ -35,6 +39,10 @@ const initialState = {
 
 const sortBySpentAtDesc = (list) => {
     return [...list].sort((a, b) => new Date(b.spent_at) - new Date(a.spent_at));
+};
+
+const sortByReceivedAtDesc = (list) => {
+    return [...list].sort((a, b) => new Date(b.received_at) - new Date(a.received_at));
 };
 
 const budgetSlice = createSlice({
@@ -60,6 +68,7 @@ const budgetSlice = createSlice({
                 state.receipts = sortBySpentAtDesc(action.payload.receipts || []);
                 state.subscriptions = action.payload.subscriptions || [];
                 state.aliases = action.payload.aliases || [];
+                state.incomes = sortByReceivedAtDesc(action.payload.incomes || []);
             })
             .addCase(loadBudgetData.rejected, (state, action) => {
                 state.loading = false;
@@ -86,6 +95,19 @@ const budgetSlice = createSlice({
             })
             .addCase(deleteReceipt.fulfilled, (state, action) => {
                 state.receipts = state.receipts.filter((item) => item.id !== action.payload);
+            })
+            .addCase(addIncome.fulfilled, (state, action) => {
+                state.incomes = sortByReceivedAtDesc([action.payload, ...state.incomes]);
+            })
+            .addCase(updateIncome.fulfilled, (state, action) => {
+                state.incomes = sortByReceivedAtDesc(
+                    state.incomes.map((item) =>
+                        item.id === action.payload.id ? { ...item, ...action.payload } : item,
+                    ),
+                );
+            })
+            .addCase(deleteIncome.fulfilled, (state, action) => {
+                state.incomes = state.incomes.filter((item) => item.id !== action.payload);
             })
             .addCase(addSubscription.fulfilled, (state, action) => {
                 state.subscriptions = [...state.subscriptions, action.payload].sort(

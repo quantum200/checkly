@@ -14,6 +14,7 @@ export const NavButton = styled.View`
     border-radius: 14px;
     align-items: center;
     justify-content: center;
+    opacity: ${(props) => (props.$disabled ? 0.24 : 1)};
 `;
 
 export const MonthText = styled.Text`

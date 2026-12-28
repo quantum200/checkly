@@ -8,11 +8,16 @@ import {
     addReceipt,
     updateReceipt,
     deleteReceipt,
+    addIncome,
 } from '../../features/budget/budgetThunks';
 import { getLocalizedCategories, getCategoryMeta } from '../../utils/categories';
 import { convertCurrency, formatMoney, getCurrencySymbol } from '../../utils/currency';
 import { getMonthKey, formatShortDate, formatDateForInput } from '../../utils/dateUtils';
-import { buildMerchantRankings, buildCategoryBreakdown } from '../../utils/budgetMath';
+import {
+    buildMerchantRankings,
+    buildCategoryBreakdown,
+    getAvailableMonthBounds,
+} from '../../utils/budgetMath';
 import { triggerSelectionHaptic, triggerSuccessHaptic } from '../../utils/haptics';
 import { useAnimatedNumber } from '../../hooks/useAnimatedNumber';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -127,7 +132,26 @@ export default function SpendingScreen() {
     const dispatch = useDispatch();
     const theme = useTheme();
     const { lang, t } = useTranslation();
-    const { profile, receipts, aliases, selectedMonth } = useSelector((state) => state.budget);
+    const { profile, receipts, aliases, incomes, selectedMonth } = useSelector(
+        (state) => state.budget,
+    );
+
+    const monthBounds = useMemo(() => {
+        return getAvailableMonthBounds(receipts, incomes);
+    }, [receipts, incomes]);
+
+    const effectiveMonth =
+        selectedMonth < monthBounds.minMonth
+            ? monthBounds.minMonth
+            : selectedMonth > monthBounds.maxMonth
+              ? monthBounds.maxMonth
+              : selectedMonth;
+
+    useEffect(() => {
+        if (effectiveMonth !== selectedMonth) {
+            dispatch(setSelectedMonth(effectiveMonth));
+        }
+    }, [dispatch, effectiveMonth, selectedMonth]);
 
     const [viewMode, setViewMode] = useState('feed');
     const [activeCategory, setActiveCategory] = useState('all');
@@ -167,8 +191,8 @@ export default function SpendingScreen() {
     });
 
     const monthReceipts = useMemo(() => {
-        return receipts.filter((item) => getMonthKey(item.spent_at) === selectedMonth);
-    }, [receipts, selectedMonth]);
+        return receipts.filter((item) => getMonthKey(item.spent_at) === effectiveMonth);
+    }, [receipts, effectiveMonth]);
 
     const filteredReceipts = useMemo(() => {
         const query = searchQuery.trim().toLowerCase();
@@ -224,19 +248,24 @@ export default function SpendingScreen() {
     const animatedFilteredTotal = useAnimatedNumber(filteredTotal, 280);
     const animatedMonthTotal = useAnimatedNumber(monthTotal, 300);
 
-    const summarySignal = `${selectedMonth}-${activeCategory}-${searchQuery.trim()}-${Math.round(filteredTotal)}`;
-    const breakdownSignal = `${selectedMonth}-${Math.round(monthTotal)}-${viewMode}`;
+    const summarySignal = `${effectiveMonth}-${activeCategory}-${searchQuery.trim()}-${Math.round(filteredTotal)}`;
+    const breakdownSignal = `${effectiveMonth}-${Math.round(monthTotal)}-${viewMode}`;
 
     const merchantRankings = useMemo(() => {
-        return buildMerchantRankings(receipts, selectedMonth, baseCurrency);
-    }, [receipts, selectedMonth, baseCurrency]);
+        return buildMerchantRankings(receipts, effectiveMonth, baseCurrency);
+    }, [receipts, effectiveMonth, baseCurrency]);
 
     const categoryBreakdown = useMemo(() => {
-        return buildCategoryBreakdown(receipts, selectedMonth, baseCurrency);
-    }, [receipts, selectedMonth, baseCurrency]);
+        return buildCategoryBreakdown(receipts, effectiveMonth, baseCurrency);
+    }, [receipts, effectiveMonth, baseCurrency]);
 
     const handleSaveReceipt = async (receiptPayload) => {
         await dispatch(addReceipt(receiptPayload)).unwrap();
+        triggerSuccessHaptic();
+    };
+
+    const handleSaveIncome = async (incomePayload) => {
+        await dispatch(addIncome(incomePayload)).unwrap();
         triggerSuccessHaptic();
     };
 
@@ -262,7 +291,9 @@ export default function SpendingScreen() {
                         <ScreenTitle>{t('spending.title')}</ScreenTitle>
                         <HeaderRight>
                             <MonthSwitcher
-                                monthKey={selectedMonth}
+                                monthKey={effectiveMonth}
+                                minMonth={monthBounds.minMonth}
+                                maxMonth={monthBounds.maxMonth}
                                 onChange={(nextMonth) => dispatch(setSelectedMonth(nextMonth))}
                             />
                             <PopPressable
@@ -453,7 +484,7 @@ export default function SpendingScreen() {
                                 <MerchantRankingList
                                     rankings={merchantRankings}
                                     baseCurrency={baseCurrency}
-                                    selectedMonth={selectedMonth}
+                                    selectedMonth={effectiveMonth}
                                     onSelectReceipt={setSelectedReceipt}
                                 />
                             </>
@@ -466,6 +497,7 @@ export default function SpendingScreen() {
                 visible={scannerOpen}
                 onClose={() => setScannerOpen(false)}
                 onSaveReceipt={handleSaveReceipt}
+                onSaveIncome={handleSaveIncome}
                 receipts={receipts}
                 aliases={aliases}
                 baseCurrency={baseCurrency}

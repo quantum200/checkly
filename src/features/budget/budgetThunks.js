@@ -16,7 +16,7 @@ export const loadBudgetData = createAsyncThunk(
         }
 
         try {
-            const [profileRes, receiptsRes, subsRes, aliasesRes] = await Promise.all([
+            const [profileRes, receiptsRes, subsRes, aliasesRes, incomesRes] = await Promise.all([
                 supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
                 supabase
                     .from('receipts')
@@ -31,6 +31,11 @@ export const loadBudgetData = createAsyncThunk(
                     .from('merchant_aliases')
                     .select('*')
                     .order('created_at', { ascending: false }),
+                supabase
+                    .from('incomes')
+                    .select('*')
+                    .order('received_at', { ascending: false })
+                    .limit(300),
             ]);
 
             if (receiptsRes.error) {
@@ -41,6 +46,9 @@ export const loadBudgetData = createAsyncThunk(
             }
             if (aliasesRes.error) {
                 throw aliasesRes.error;
+            }
+            if (incomesRes.error) {
+                throw incomesRes.error;
             }
 
             let profile = profileRes.data;
@@ -74,6 +82,7 @@ export const loadBudgetData = createAsyncThunk(
                 receipts: receiptsRes.data || [],
                 subscriptions: subsRes.data || [],
                 aliases: aliasesRes.data || [],
+                incomes: incomesRes.data || [],
             };
         } catch (error) {
             return rejectWithValue(error?.message || translate(lang, 'budgetErrors.loadFailed'));
@@ -176,6 +185,100 @@ export const deleteReceipt = createAsyncThunk(
         } catch (error) {
             return rejectWithValue(
                 error?.message || translate(getLang(getState), 'budgetErrors.deleteReceiptFailed'),
+            );
+        }
+    },
+);
+
+export const addIncome = createAsyncThunk(
+    'budget/addIncome',
+    async (incomeInput, { getState, rejectWithValue }) => {
+        const { user } = getState().auth;
+        const isRecurring = Boolean(incomeInput.is_recurring);
+        const dayVal = Number(incomeInput.day_of_month);
+        const payload = {
+            title: String(incomeInput.title || '').trim(),
+            amount: Number(incomeInput.amount),
+            currency: incomeInput.currency || 'UAH',
+            is_recurring: isRecurring,
+            day_of_month:
+                isRecurring && Number.isFinite(dayVal) && dayVal >= 1 && dayVal <= 31
+                    ? Math.round(dayVal)
+                    : null,
+            is_active: incomeInput.is_active !== false,
+            received_at: incomeInput.received_at || new Date().toISOString(),
+            note: String(incomeInput.note || '').trim(),
+        };
+
+        try {
+            const { data, error } = await supabase
+                .from('incomes')
+                .insert({ ...payload, user_id: user.id })
+                .select()
+                .single();
+            if (error) {
+                throw error;
+            }
+            return data;
+        } catch (error) {
+            return rejectWithValue(
+                error?.message || translate(getLang(getState), 'budgetErrors.addIncomeFailed'),
+            );
+        }
+    },
+);
+
+export const updateIncome = createAsyncThunk(
+    'budget/updateIncome',
+    async ({ id, updates }, { getState, rejectWithValue }) => {
+        const payload = {
+            ...updates,
+            ...(updates.title !== undefined ? { title: String(updates.title).trim() } : {}),
+            ...(updates.amount !== undefined ? { amount: Number(updates.amount) } : {}),
+            ...(updates.note !== undefined ? { note: String(updates.note).trim() } : {}),
+        };
+
+        if (payload.is_recurring === false) {
+            payload.day_of_month = null;
+        } else if (payload.day_of_month !== undefined && payload.day_of_month !== null) {
+            const dayVal = Number(payload.day_of_month);
+            payload.day_of_month =
+                Number.isFinite(dayVal) && dayVal >= 1 && dayVal <= 31
+                    ? Math.round(dayVal)
+                    : null;
+        }
+
+        try {
+            const { data, error } = await supabase
+                .from('incomes')
+                .update(payload)
+                .eq('id', id)
+                .select()
+                .single();
+            if (error) {
+                throw error;
+            }
+            return data;
+        } catch (error) {
+            return rejectWithValue(
+                error?.message || translate(getLang(getState), 'budgetErrors.updateIncomeFailed'),
+            );
+        }
+    },
+);
+
+export const deleteIncome = createAsyncThunk(
+    'budget/deleteIncome',
+    async (id, { getState, rejectWithValue }) => {
+        try {
+            const { error } = await supabase.from('incomes').delete().eq('id', id);
+            if (error) {
+                throw error;
+            }
+            return id;
+        } catch (error) {
+            return rejectWithValue(
+                error?.message || translate(getLang(getState), 'budgetErrors.deleteIncomeFailed'),
             );
         }
     },
