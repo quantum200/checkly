@@ -19,7 +19,6 @@ const initialState = {
         first_name: '',
         last_name: '',
         display_name: '',
-        demo_email: '',
         monthly_budget: 20000,
         fixed_expenses: 0,
         currency: 'UAH',

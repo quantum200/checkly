@@ -1,43 +1,18 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { supabase } from '../../services/supabaseClient';
-import {
-    loadDemoData,
-    saveDemoData,
-    saveLanguage,
-} from '../../services/storageService';
-import { createInitialDemoState } from '../../utils/demoData';
+import { saveLanguage } from '../../services/storageService';
 import { buildMerchantKey, normalizeMerchant } from '../../utils/merchantUtils';
 import { translate } from '../../utils/i18n';
 
 const getLang = (getState) => getState().language?.code || 'uk';
 
-const persistDemoFromState = async (getState) => {
-    const { profile, receipts, subscriptions, aliases } = getState().budget;
-    await saveDemoData({ profile, receipts, subscriptions, aliases });
-};
-
 export const loadBudgetData = createAsyncThunk(
     'budget/loadData',
     async (_, { getState, rejectWithValue }) => {
-        const { user, isDemo } = getState().auth;
+        const { user } = getState().auth;
         const lang = getLang(getState);
         if (!user) {
             return rejectWithValue(translate(lang, 'budgetErrors.notAuthorized'));
-        }
-
-        if (isDemo) {
-            const stored = await loadDemoData();
-            if (stored && stored.profile && Array.isArray(stored.receipts)) {
-                const storedLang = stored.profile.language || lang;
-                await saveLanguage(storedLang);
-                return {
-                    ...stored,
-                    profile: { ...stored.profile, language: storedLang },
-                };
-            }
-            const fresh = createInitialDemoState(lang);
-            await saveDemoData(fresh);
-            return fresh;
         }
 
         try {
@@ -109,7 +84,7 @@ export const loadBudgetData = createAsyncThunk(
 export const addReceipt = createAsyncThunk(
     'budget/addReceipt',
     async (receiptInput, { getState, rejectWithValue }) => {
-        const { user, isDemo } = getState().auth;
+        const { user } = getState().auth;
         const { aliases } = getState().budget;
 
         const normalized = normalizeMerchant(
@@ -137,14 +112,6 @@ export const addReceipt = createAsyncThunk(
             source: receiptInput.source || 'screenshot',
         };
 
-        if (isDemo) {
-            return {
-                ...payload,
-                id: Date.now() + Math.floor(Math.random() * 1000),
-                created_at: new Date().toISOString(),
-            };
-        }
-
         try {
             const { data, error } = await supabase
                 .from('receipts')
@@ -166,7 +133,6 @@ export const addReceipt = createAsyncThunk(
 export const updateReceipt = createAsyncThunk(
     'budget/updateReceipt',
     async ({ id, updates }, { getState, rejectWithValue }) => {
-        const { isDemo } = getState().auth;
         const merchantName = updates.merchant_name ? updates.merchant_name.trim() : undefined;
         const payload = {
             ...updates,
@@ -178,10 +144,6 @@ export const updateReceipt = createAsyncThunk(
                 : {}),
             ...(updates.amount !== undefined ? { amount: Number(updates.amount) } : {}),
         };
-
-        if (isDemo) {
-            return { id, ...payload };
-        }
 
         try {
             const { data, error } = await supabase
@@ -205,11 +167,6 @@ export const updateReceipt = createAsyncThunk(
 export const deleteReceipt = createAsyncThunk(
     'budget/deleteReceipt',
     async (id, { getState, rejectWithValue }) => {
-        const { isDemo } = getState().auth;
-        if (isDemo) {
-            return id;
-        }
-
         try {
             const { error } = await supabase.from('receipts').delete().eq('id', id);
             if (error) {
@@ -227,7 +184,7 @@ export const deleteReceipt = createAsyncThunk(
 export const addSubscription = createAsyncThunk(
     'budget/addSubscription',
     async (subInput, { getState, rejectWithValue }) => {
-        const { user, isDemo } = getState().auth;
+        const { user } = getState().auth;
         const payload = {
             name: subInput.name.trim(),
             amount: Number(subInput.amount),
@@ -237,14 +194,6 @@ export const addSubscription = createAsyncThunk(
             is_active: subInput.is_active !== false,
             note: (subInput.note || '').trim(),
         };
-
-        if (isDemo) {
-            return {
-                ...payload,
-                id: Date.now() + Math.floor(Math.random() * 1000),
-                created_at: new Date().toISOString(),
-            };
-        }
 
         try {
             const { data, error } = await supabase
@@ -267,7 +216,6 @@ export const addSubscription = createAsyncThunk(
 export const updateSubscription = createAsyncThunk(
     'budget/updateSubscription',
     async ({ id, updates }, { getState, rejectWithValue }) => {
-        const { isDemo } = getState().auth;
         const payload = {
             ...updates,
             ...(updates.name !== undefined ? { name: updates.name.trim() } : {}),
@@ -276,10 +224,6 @@ export const updateSubscription = createAsyncThunk(
                 ? { billing_day: Math.min(31, Math.max(1, Number(updates.billing_day) || 1)) }
                 : {}),
         };
-
-        if (isDemo) {
-            return { id, ...payload };
-        }
 
         try {
             const { data, error } = await supabase
@@ -303,11 +247,6 @@ export const updateSubscription = createAsyncThunk(
 export const deleteSubscription = createAsyncThunk(
     'budget/deleteSubscription',
     async (id, { getState, rejectWithValue }) => {
-        const { isDemo } = getState().auth;
-        if (isDemo) {
-            return id;
-        }
-
         try {
             const { error } = await supabase.from('subscriptions').delete().eq('id', id);
             if (error) {
@@ -325,7 +264,7 @@ export const deleteSubscription = createAsyncThunk(
 export const updateProfile = createAsyncThunk(
     'budget/updateProfile',
     async (updates, { getState, rejectWithValue }) => {
-        const { user, isDemo } = getState().auth;
+        const { user } = getState().auth;
         const currentProfile = getState().budget.profile || {};
         const hasNameParts =
             updates.first_name !== undefined || updates.last_name !== undefined;
@@ -359,15 +298,6 @@ export const updateProfile = createAsyncThunk(
                 : {}),
         };
 
-        if (isDemo) {
-            return {
-                ...payload,
-                ...(updates.demo_email !== undefined
-                    ? { demo_email: updates.demo_email.trim().toLowerCase() }
-                    : {}),
-            };
-        }
-
         try {
             const { data, error } = await supabase
                 .from('profiles')
@@ -390,7 +320,7 @@ export const updateProfile = createAsyncThunk(
 export const addMerchantAlias = createAsyncThunk(
     'budget/addAlias',
     async (aliasInput, { getState, rejectWithValue }) => {
-        const { user, isDemo } = getState().auth;
+        const { user } = getState().auth;
         const normalizedName = aliasInput.normalized_name.trim();
         const payload = {
             raw_pattern: aliasInput.raw_pattern.trim().toLowerCase(),
@@ -398,13 +328,6 @@ export const addMerchantAlias = createAsyncThunk(
             merchant_key: buildMerchantKey(normalizedName) || normalizedName.toLowerCase(),
             default_category: aliasInput.default_category || null,
         };
-
-        if (isDemo) {
-            return {
-                ...payload,
-                id: Date.now() + Math.floor(Math.random() * 1000),
-            };
-        }
 
         try {
             const { data, error } = await supabase
@@ -430,11 +353,6 @@ export const addMerchantAlias = createAsyncThunk(
 export const deleteMerchantAlias = createAsyncThunk(
     'budget/deleteAlias',
     async (id, { getState, rejectWithValue }) => {
-        const { isDemo } = getState().auth;
-        if (isDemo) {
-            return id;
-        }
-
         try {
             const { error } = await supabase.from('merchant_aliases').delete().eq('id', id);
             if (error) {
@@ -448,17 +366,3 @@ export const deleteMerchantAlias = createAsyncThunk(
         }
     },
 );
-
-export const syncDemoStorageMiddleware = (store) => (next) => (action) => {
-    const result = next(action);
-    const { isDemo } = store.getState().auth;
-    if (
-        isDemo &&
-        action.type.startsWith('budget/') &&
-        action.type.endsWith('/fulfilled') &&
-        action.type !== 'budget/loadData/fulfilled'
-    ) {
-        persistDemoFromState(store.getState);
-    }
-    return result;
-};

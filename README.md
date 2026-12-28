@@ -4,6 +4,8 @@
 
 A mobile-first Expo (React Native + Web PWA) expense tracker designed around **screenshot receipt scanning**, a **daily safe-to-spend limit**, **merchant spending rankings**, and **separate recurring subscription tracking**.
 
+**Live App:** [https://checkly-dun.vercel.app](https://checkly-dun.vercel.app)
+
 ---
 
 ## Key Features

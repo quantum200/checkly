@@ -2,8 +2,6 @@ import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 
-const DEMO_STORAGE_KEY = 'checkly_demo_state_v1';
-const DEMO_MODE_KEY = 'checkly_demo_active_v1';
 const THEME_MODE_KEY = 'checkly_theme_mode_v1';
 const LANGUAGE_KEY = 'checkly_language_v1';
 
@@ -49,56 +47,6 @@ export const authStorageAdapter = {
             await AsyncStorage.removeItem(key);
         }
     },
-};
-
-export const loadDemoFlag = async () => {
-    try {
-        const value = await AsyncStorage.getItem(DEMO_MODE_KEY);
-        return value === 'true';
-    } catch {
-        return false;
-    }
-};
-
-export const saveDemoFlag = async (isActive) => {
-    try {
-        if (isActive) {
-            await AsyncStorage.setItem(DEMO_MODE_KEY, 'true');
-        } else {
-            await AsyncStorage.removeItem(DEMO_MODE_KEY);
-        }
-    } catch {
-        return;
-    }
-};
-
-export const loadDemoData = async () => {
-    try {
-        const raw = await AsyncStorage.getItem(DEMO_STORAGE_KEY);
-        if (!raw) {
-            return null;
-        }
-        return JSON.parse(raw);
-    } catch {
-        return null;
-    }
-};
-
-export const saveDemoData = async (data) => {
-    try {
-        await AsyncStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(data));
-    } catch {
-        return;
-    }
-};
-
-export const clearDemoData = async () => {
-    try {
-        await AsyncStorage.removeItem(DEMO_STORAGE_KEY);
-        await AsyncStorage.removeItem(DEMO_MODE_KEY);
-    } catch {
-        return;
-    }
 };
 
 export const loadThemeMode = async () => {

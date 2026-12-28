@@ -1,13 +1,9 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, Platform } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from 'styled-components/native';
-import {
-    signInWithEmail,
-    signUpWithEmail,
-    enterDemoMode,
-} from '../../features/auth/authThunks';
+import { signInWithEmail, signUpWithEmail } from '../../features/auth/authThunks';
 import { clearAuthFeedback } from '../../features/auth/authSlice';
 import { setLanguageAsync } from '../../features/language/languageSlice';
 import { SUPPORTED_LANGUAGES } from '../../utils/i18n';
@@ -21,12 +17,9 @@ import { ThemeToggleButton } from '../../components/ThemeToggleButton/ThemeToggl
 import {
     ScreenContainer,
     TopBar,
-    TopLeftGroup,
     LangTogglePill,
     LangOptionBtn,
     LangOptionText,
-    DemoChip,
-    DemoChipText,
     CenterContent,
     BrandBlock,
     BrandName,
@@ -42,8 +35,6 @@ import {
     SubmitButtonText,
 } from '../../styles/screens/welcome.styles';
 
-const WARP_DELAY_MS = 270;
-
 export default function WelcomeScreen() {
     const dispatch = useDispatch();
     const theme = useTheme();
@@ -57,7 +48,6 @@ export default function WelcomeScreen() {
     const [showPassword, setShowPassword] = useState(false);
     const [warping, setWarping] = useState(false);
     const [contentWarp] = useState(() => new Animated.Value(0));
-    const warpTimerRef = useRef(null);
 
     const useNativeDriver = Platform.OS !== 'web';
     const isRegister = mode === 'register';
@@ -72,18 +62,10 @@ export default function WelcomeScreen() {
     );
 
     useEffect(() => {
-        return () => {
-            if (warpTimerRef.current) {
-                clearTimeout(warpTimerRef.current);
-            }
-        };
-    }, []);
-
-    useEffect(() => {
         const anim = warping
             ? Animated.timing(contentWarp, {
                   toValue: 1,
-                  duration: 280,
+                  duration: 240,
                   easing: Easing.in(Easing.cubic),
                   useNativeDriver,
               })
@@ -108,49 +90,27 @@ export default function WelcomeScreen() {
         dispatch(setLanguageAsync(code));
     };
 
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
         if (!isFormValid || loading || warping) {
             return;
         }
         triggerSelectionHaptic();
         setWarping(true);
 
-        if (warpTimerRef.current) {
-            clearTimeout(warpTimerRef.current);
-        }
-
-        warpTimerRef.current = setTimeout(async () => {
-            try {
-                if (isRegister) {
-                    const result = await dispatch(
-                        signUpWithEmail({ email, password, displayName }),
-                    ).unwrap();
-                    if (result?.needsEmailConfirmation) {
-                        setWarping(false);
-                    }
-                    return;
+        try {
+            if (isRegister) {
+                const result = await dispatch(
+                    signUpWithEmail({ email, password, displayName }),
+                ).unwrap();
+                if (result?.needsEmailConfirmation) {
+                    setWarping(false);
                 }
-                await dispatch(signInWithEmail({ email, password })).unwrap();
-            } catch {
-                setWarping(false);
+                return;
             }
-        }, WARP_DELAY_MS);
-    };
-
-    const handleEnterDemo = () => {
-        if (warping) {
-            return;
+            await dispatch(signInWithEmail({ email, password })).unwrap();
+        } catch {
+            setWarping(false);
         }
-        triggerSelectionHaptic();
-        setWarping(true);
-
-        if (warpTimerRef.current) {
-            clearTimeout(warpTimerRef.current);
-        }
-
-        warpTimerRef.current = setTimeout(() => {
-            dispatch(enterDemoMode());
-        }, WARP_DELAY_MS);
     };
 
     const contentOpacity = contentWarp.interpolate({
@@ -175,33 +135,20 @@ export default function WelcomeScreen() {
                 <WelcomeSandDune warping={warping} />
 
                 <TopBar>
-                    <TopLeftGroup>
-                        <ThemeToggleButton />
-                        <LangTogglePill>
-                            {SUPPORTED_LANGUAGES.map((item) => (
-                                <LangOptionBtn
-                                    key={item.code}
-                                    $active={lang === item.code}
-                                    onPress={() => handleSelectLanguage(item.code)}
-                                >
-                                    <LangOptionText $active={lang === item.code}>
-                                        {item.shortLabel}
-                                    </LangOptionText>
-                                </LangOptionBtn>
-                            ))}
-                        </LangTogglePill>
-                    </TopLeftGroup>
-                    <PopPressable
-                        scaleTo={1.05}
-                        onPress={handleEnterDemo}
-                        disabled={warping}
-                        accessibilityLabel={t('welcome.enterDemoLabel')}
-                    >
-                        <DemoChip>
-                            <Feather name="zap" size={12} color={theme.colors.accent} />
-                            <DemoChipText>{t('common.demo')}</DemoChipText>
-                        </DemoChip>
-                    </PopPressable>
+                    <ThemeToggleButton />
+                    <LangTogglePill>
+                        {SUPPORTED_LANGUAGES.map((item) => (
+                            <LangOptionBtn
+                                key={item.code}
+                                $active={lang === item.code}
+                                onPress={() => handleSelectLanguage(item.code)}
+                            >
+                                <LangOptionText $active={lang === item.code}>
+                                    {item.shortLabel}
+                                </LangOptionText>
+                            </LangOptionBtn>
+                        ))}
+                    </LangTogglePill>
                 </TopBar>
 
                 <CenterContent>

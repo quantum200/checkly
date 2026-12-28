@@ -14,8 +14,6 @@ import {
     AccountInfo,
     TitleRow,
     AccountTitle,
-    DemoPill,
-    DemoPillText,
     AccountSubtitle,
     HeaderActions,
     EditToggleBtn,
@@ -31,7 +29,6 @@ import {
     PasswordWrap,
     PasswordInput,
     EyeBtn,
-    HintText,
     FeedbackBox,
     FeedbackText,
     SaveActionWrap,
@@ -55,13 +52,7 @@ const getInitials = (firstName, lastName, fallbackText) => {
     return cleanFallback ? cleanFallback.charAt(0).toUpperCase() : '';
 };
 
-export const AccountCard = ({
-    user,
-    profile,
-    isDemo,
-    onSaveAccount,
-    onLogout,
-}) => {
+export const AccountCard = ({ user, profile, onSaveAccount, onLogout }) => {
     const theme = useTheme();
     const { t } = useTranslation();
 
@@ -87,10 +78,7 @@ export const AccountCard = ({
         };
     }, []);
 
-    const effectiveEmail = isDemo
-        ? profile?.demo_email || user?.email || 'demo@checkly.app'
-        : user?.email || '';
-
+    const effectiveEmail = user?.email || '';
     const storedFirstName = profile?.first_name || '';
     const storedLastName = profile?.last_name || '';
     const fullName = [storedFirstName, storedLastName].filter(Boolean).join(' ');
@@ -99,17 +87,11 @@ export const AccountCard = ({
     const lastName = lastNameDraft ?? storedLastName;
     const email = emailDraft ?? effectiveEmail;
 
-    const initials = getInitials(storedFirstName, storedLastName, isDemo ? '' : effectiveEmail);
-    const displayTitle = fullName
-        ? fullName
-        : isDemo
-          ? t('profile.demoTitle')
-          : effectiveEmail || t('profile.accountFallback');
+    const initials = getInitials(storedFirstName, storedLastName, effectiveEmail);
+    const displayTitle = fullName || effectiveEmail || t('profile.accountFallback');
     const displaySubtitle = fullName
-        ? effectiveEmail || (isDemo ? t('profile.demoSubtitle') : t('profile.syncSubtitle'))
-        : isDemo
-          ? t('profile.demoSubtitle')
-          : t('profile.personalizeHint');
+        ? effectiveEmail || t('profile.syncSubtitle')
+        : t('profile.personalizeHint');
 
     const handleToggleExpand = () => {
         triggerSelectionHaptic();
@@ -129,7 +111,7 @@ export const AccountCard = ({
             return;
         }
 
-        if (!isDemo && (currentPassword || newPassword)) {
+        if (currentPassword || newPassword) {
             if (!currentPassword) {
                 setFeedback({ type: 'error', text: t('profile.currentPasswordRequired') });
                 return;
@@ -200,11 +182,6 @@ export const AccountCard = ({
                     <AccountInfo>
                         <TitleRow>
                             <AccountTitle numberOfLines={1}>{displayTitle}</AccountTitle>
-                            {isDemo && Boolean(fullName) && (
-                                <DemoPill>
-                                    <DemoPillText>{t('profile.demoBadge')}</DemoPillText>
-                                </DemoPill>
-                            )}
                         </TitleRow>
                         <AccountSubtitle numberOfLines={1}>{displaySubtitle}</AccountSubtitle>
                     </AccountInfo>
@@ -275,14 +252,13 @@ export const AccountCard = ({
 
                     <FieldBlock>
                         <FieldLabel>{t('profile.currentPasswordLabel')}</FieldLabel>
-                        <PasswordWrap $disabled={isDemo}>
+                        <PasswordWrap>
                             <PasswordInput
                                 value={currentPassword}
                                 onChangeText={setCurrentPassword}
                                 placeholder={t('profile.currentPasswordPlaceholder')}
                                 placeholderTextColor={theme.colors.textMuted}
                                 secureTextEntry={!showCurrentPassword}
-                                editable={!isDemo}
                                 autoCapitalize="none"
                                 autoCorrect={false}
                             />
@@ -305,14 +281,13 @@ export const AccountCard = ({
 
                     <FieldBlock>
                         <FieldLabel>{t('profile.newPasswordLabel')}</FieldLabel>
-                        <PasswordWrap $disabled={isDemo}>
+                        <PasswordWrap>
                             <PasswordInput
                                 value={newPassword}
                                 onChangeText={setNewPassword}
                                 placeholder={t('profile.newPasswordPlaceholder')}
                                 placeholderTextColor={theme.colors.textMuted}
                                 secureTextEntry={!showNewPassword}
-                                editable={!isDemo}
                                 autoCapitalize="none"
                                 autoCorrect={false}
                             />
@@ -332,8 +307,6 @@ export const AccountCard = ({
                             </EyeBtn>
                         </PasswordWrap>
                     </FieldBlock>
-
-                    {isDemo && <HintText>{t('profile.demoPasswordHint')}</HintText>}
 
                     {feedback && (
                         <FeedbackBox $type={feedback.type}>

@@ -127,7 +127,6 @@ export default function SpendingScreen() {
     const dispatch = useDispatch();
     const theme = useTheme();
     const { lang, t } = useTranslation();
-    const { isDemo } = useSelector((state) => state.auth);
     const { profile, receipts, aliases, selectedMonth } = useSelector((state) => state.budget);
 
     const [viewMode, setViewMode] = useState('feed');
@@ -470,7 +469,6 @@ export default function SpendingScreen() {
                 receipts={receipts}
                 aliases={aliases}
                 baseCurrency={baseCurrency}
-                isDemo={isDemo}
             />
 
             <ReceiptDetailModal

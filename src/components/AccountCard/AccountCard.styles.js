@@ -61,19 +61,6 @@ export const AccountTitle = styled.Text`
     ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
 `;
 
-export const DemoPill = styled.View`
-    padding: 2px 7px;
-    border-radius: ${(props) => props.theme.radii.pill}px;
-    background-color: ${(props) => props.theme.colors.accentSoft};
-`;
-
-export const DemoPillText = styled.Text`
-    font-size: 10px;
-    font-weight: 600;
-    color: ${(props) => props.theme.colors.accent};
-    ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
-`;
-
 export const AccountSubtitle = styled.Text`
     font-size: 12px;
     color: ${(props) => props.theme.colors.textSecondary};
@@ -164,7 +151,6 @@ export const PasswordWrap = styled.View`
     background-color: ${(props) => props.theme.colors.surface};
     border-radius: ${(props) => props.theme.radii.md}px;
     padding-right: 6px;
-    opacity: ${(props) => (props.$disabled ? 0.58 : 1)};
 `;
 
 export const PasswordInput = styled.TextInput`
@@ -179,13 +165,6 @@ export const EyeBtn = styled.Pressable`
     padding: 8px;
     align-items: center;
     justify-content: center;
-`;
-
-export const HintText = styled.Text`
-    font-size: 11px;
-    color: ${(props) => props.theme.colors.textMuted};
-    line-height: 16px;
-    ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
 `;
 
 export const FeedbackBox = styled.View`

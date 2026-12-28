@@ -1,10 +1,49 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Animated, Easing, Platform } from 'react-native';
 import { useTheme } from 'styled-components/native';
 import { ParticlesLayer } from './AmbientParticles.styles';
 
 const BATCH_COUNT = 10;
 const GRAINS_PER_BATCH = 10;
+const WEB_STYLE_ID = 'checkly-sand-drift-keyframes';
+
+const WEB_KEYFRAMES_CSS = `
+@keyframes checklySandDrift {
+    0% {
+        transform: translate3d(var(--sx), 0px, 0);
+        opacity: 0;
+    }
+    20% {
+        transform: translate3d(var(--mx1), var(--my1), 0);
+        opacity: var(--op);
+    }
+    55% {
+        transform: translate3d(var(--mx2), var(--my2), 0);
+        opacity: var(--op);
+    }
+    82% {
+        transform: translate3d(var(--mx3), var(--my3), 0);
+        opacity: var(--op2);
+    }
+    100% {
+        transform: translate3d(var(--ex), var(--ey), 0);
+        opacity: 0;
+    }
+}
+`;
+
+const ensureWebSandKeyframes = () => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') {
+        return;
+    }
+    if (document.getElementById(WEB_STYLE_ID)) {
+        return;
+    }
+    const styleEl = document.createElement('style');
+    styleEl.id = WEB_STYLE_ID;
+    styleEl.textContent = WEB_KEYFRAMES_CSS;
+    document.head.appendChild(styleEl);
+};
 
 const buildGrainBatches = () => {
     const batches = [];
@@ -82,19 +121,82 @@ const buildGrainBatches = () => {
 
 const GRAIN_BATCHES = buildGrainBatches();
 
+const WebSandGrains = ({ width, colors }) => {
+    useEffect(() => {
+        ensureWebSandKeyframes();
+    }, []);
+
+    const items = useMemo(() => {
+        const list = [];
+        for (const batch of GRAIN_BATCHES) {
+            const delayMs = -Math.round(batch.duration * batch.phase);
+            for (const grain of batch.grains) {
+                const startX = Math.round(width * grain.startRatio);
+                const endX = Math.round(width * grain.endRatio) + 8;
+                const spanX = endX - startX;
+                const grainWidth = Math.round(grain.size * grain.stretch * 10) / 10;
+
+                list.push({
+                    id: grain.id,
+                    tone: grain.tone,
+                    style: {
+                        position: 'absolute',
+                        left: 0,
+                        top: grain.y,
+                        width: grainWidth,
+                        height: grain.size,
+                        borderRadius: grain.size / 2,
+                        willChange: 'transform, opacity',
+                        animationName: 'checklySandDrift',
+                        animationDuration: `${batch.duration}ms`,
+                        animationTimingFunction: 'linear',
+                        animationIterationCount: 'infinite',
+                        animationDelay: `${delayMs}ms`,
+                        '--sx': `${startX}px`,
+                        '--mx1': `${Math.round(startX + spanX * 0.2)}px`,
+                        '--mx2': `${Math.round(startX + spanX * 0.55)}px`,
+                        '--mx3': `${Math.round(startX + spanX * 0.82)}px`,
+                        '--ex': `${endX}px`,
+                        '--my1': `${Math.round(-grain.driftY * 0.7 * 10) / 10}px`,
+                        '--my2': `${Math.round(-grain.driftY * 0.15 * 10) / 10}px`,
+                        '--my3': `${Math.round(grain.driftY * 0.55 * 10) / 10}px`,
+                        '--ey': `${Math.round(grain.driftY * 0.2 * 10) / 10}px`,
+                        '--op': grain.opacity,
+                        '--op2': Math.round(grain.opacity * 0.55 * 100) / 100,
+                    },
+                });
+            }
+        }
+        return list;
+    }, [width]);
+
+    return (
+        <>
+            {items.map((item) => (
+                <div
+                    key={item.id}
+                    style={{
+                        ...item.style,
+                        backgroundColor: colors[item.tone],
+                    }}
+                />
+            ))}
+        </>
+    );
+};
+
 const GrainBatch = ({ batch, width, colors }) => {
     const [progress] = useState(() => new Animated.Value(batch.phase));
 
     useEffect(() => {
         let loopAnim = null;
         let stopped = false;
-        const useNativeDriver = Platform.OS !== 'web';
 
         const firstRun = Animated.timing(progress, {
             toValue: 1,
             duration: Math.max(120, Math.round(batch.duration * (1 - batch.phase))),
             easing: Easing.linear,
-            useNativeDriver,
+            useNativeDriver: true,
         });
 
         firstRun.start(({ finished }) => {
@@ -107,7 +209,7 @@ const GrainBatch = ({ batch, width, colors }) => {
                     toValue: 1,
                     duration: batch.duration,
                     easing: Easing.linear,
-                    useNativeDriver,
+                    useNativeDriver: true,
                 }),
             );
             loopAnim.start();
@@ -196,14 +298,18 @@ export const AmbientParticles = () => {
 
     return (
         <ParticlesLayer pointerEvents="none" onLayout={handleLayout}>
-            {GRAIN_BATCHES.map((batch) => (
-                <GrainBatch
-                    key={batch.id}
-                    batch={batch}
-                    width={width}
-                    colors={colors}
-                />
-            ))}
+            {Platform.OS === 'web' ? (
+                <WebSandGrains width={width} colors={colors} />
+            ) : (
+                GRAIN_BATCHES.map((batch) => (
+                    <GrainBatch
+                        key={batch.id}
+                        batch={batch}
+                        width={width}
+                        colors={colors}
+                    />
+                ))
+            )}
         </ParticlesLayer>
     );
 };

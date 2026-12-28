@@ -60,7 +60,7 @@ export default function ProfileScreen() {
     const dispatch = useDispatch();
     const theme = useTheme();
     const { lang, t } = useTranslation();
-    const { user, isDemo } = useSelector((state) => state.auth);
+    const { user } = useSelector((state) => state.auth);
     const { profile, receipts, subscriptions, aliases, selectedMonth } = useSelector(
         (state) => state.budget,
     );
@@ -190,7 +190,6 @@ export default function ProfileScreen() {
             updateProfile({
                 first_name: firstName,
                 last_name: lastName,
-                ...(isDemo ? { demo_email: credResult.email || email } : {}),
             }),
         ).unwrap();
 
@@ -225,7 +224,6 @@ export default function ProfileScreen() {
                     <AccountCard
                         user={user}
                         profile={profile}
-                        isDemo={isDemo}
                         onSaveAccount={handleSaveAccount}
                         onLogout={handleLogout}
                     />

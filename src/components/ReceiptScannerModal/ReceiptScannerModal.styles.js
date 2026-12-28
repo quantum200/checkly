@@ -136,34 +136,6 @@ export const SecondaryBtnText = styled.Text`
     ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
 `;
 
-export const SampleSection = styled.View`
-    margin-top: 18px;
-    gap: 8px;
-`;
-
-export const SampleTitle = styled.Text`
-    font-size: 12px;
-    font-weight: 600;
-    color: ${(props) => props.theme.colors.textMuted};
-    ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
-`;
-
-export const SampleButton = styled.Pressable`
-    padding: 12px 14px;
-    border-radius: ${(props) => props.theme.radii.md}px;
-    background-color: ${(props) => props.theme.colors.surface};
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-`;
-
-export const SampleText = styled.Text`
-    font-size: 13px;
-    font-weight: 500;
-    color: ${(props) => props.theme.colors.text};
-    ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
-`;
-
 export const LoadingBox = styled.View`
     padding: 40px 16px;
     align-items: center;

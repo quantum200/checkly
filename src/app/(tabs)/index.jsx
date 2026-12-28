@@ -2,9 +2,6 @@ import { useState, useMemo } from 'react';
 import { ScrollView, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useDispatch, useSelector } from 'react-redux';
-import { Feather } from '@expo/vector-icons';
-import { useTheme } from 'styled-components/native';
-import { signOutUser } from '../../features/auth/authThunks';
 import { setSelectedMonth } from '../../features/budget/budgetSlice';
 import {
     loadBudgetData,
@@ -31,8 +28,6 @@ import {
     BrandLeft,
     HeaderRight,
     ScreenTitle,
-    DemoTag,
-    DemoTagText,
     SectionHeader,
     SectionTitle,
     SectionLink,
@@ -43,9 +38,7 @@ import {
 export default function HomeScreen() {
     const dispatch = useDispatch();
     const router = useRouter();
-    const theme = useTheme();
     const { t } = useTranslation();
-    const { isDemo } = useSelector((state) => state.auth);
     const { profile, receipts, subscriptions, aliases, selectedMonth, loading } = useSelector(
         (state) => state.budget,
     );
@@ -85,10 +78,6 @@ export default function HomeScreen() {
         await dispatch(deleteReceipt(id)).unwrap();
     };
 
-    const handleExitDemo = () => {
-        dispatch(signOutUser());
-    };
-
     return (
         <Screen>
             <ScrollView
@@ -102,19 +91,6 @@ export default function HomeScreen() {
                     <HeaderRow>
                         <BrandLeft>
                             <ScreenTitle>Checkly</ScreenTitle>
-                            {isDemo && (
-                                <DemoTag
-                                    onPress={handleExitDemo}
-                                    accessibilityLabel={t('home.exitDemoA11y')}
-                                >
-                                    <DemoTagText>{t('common.demo')}</DemoTagText>
-                                    <Feather
-                                        name="log-out"
-                                        size={10}
-                                        color={theme.colors.accent}
-                                    />
-                                </DemoTag>
-                            )}
                         </BrandLeft>
                         <HeaderRight>
                             <MonthSwitcher
@@ -169,7 +145,6 @@ export default function HomeScreen() {
                 receipts={receipts}
                 aliases={aliases}
                 baseCurrency={profile.currency || 'UAH'}
-                isDemo={isDemo}
             />
 
             <ReceiptDetailModal

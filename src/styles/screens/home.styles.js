@@ -37,22 +37,6 @@ export const ScreenTitle = styled.Text`
     ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
 `;
 
-export const DemoTag = styled.Pressable`
-    flex-direction: row;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 9px;
-    border-radius: ${(props) => props.theme.radii.pill}px;
-    background-color: ${(props) => props.theme.colors.accentSoft};
-`;
-
-export const DemoTagText = styled.Text`
-    font-size: 11px;
-    font-weight: 600;
-    color: ${(props) => props.theme.colors.accent};
-    ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
-`;
-
 export const SectionHeader = styled.View`
     flex-direction: row;
     align-items: center;

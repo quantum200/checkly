@@ -3,14 +3,12 @@ import {
     initAuth,
     signInWithEmail,
     signUpWithEmail,
-    enterDemoMode,
     updateAccountCredentials,
     signOutUser,
 } from './authThunks';
 
 const initialState = {
     user: null,
-    isDemo: false,
     isInitialized: false,
     loading: false,
     error: null,
@@ -26,8 +24,16 @@ const authSlice = createSlice({
             state.notice = null;
         },
         setAuthSession(state, action) {
-            state.user = action.payload.user;
-            state.isDemo = Boolean(action.payload.isDemo);
+            const nextUser = action.payload?.user || null;
+            const isSameUser =
+                (!state.user && !nextUser) ||
+                (Boolean(state.user && nextUser) &&
+                    state.user.id === nextUser.id &&
+                    state.user.email === nextUser.email);
+
+            if (!isSameUser) {
+                state.user = nextUser;
+            }
             state.isInitialized = true;
         },
     },
@@ -35,13 +41,11 @@ const authSlice = createSlice({
         builder
             .addCase(initAuth.fulfilled, (state, action) => {
                 state.user = action.payload.user;
-                state.isDemo = action.payload.isDemo;
                 state.isInitialized = true;
                 state.error = null;
             })
             .addCase(initAuth.rejected, (state) => {
                 state.user = null;
-                state.isDemo = false;
                 state.isInitialized = true;
             })
             .addCase(signInWithEmail.pending, (state) => {
@@ -52,7 +56,6 @@ const authSlice = createSlice({
             .addCase(signInWithEmail.fulfilled, (state, action) => {
                 state.loading = false;
                 state.user = action.payload.user;
-                state.isDemo = false;
                 state.error = null;
             })
             .addCase(signInWithEmail.rejected, (state, action) => {
@@ -71,17 +74,10 @@ const authSlice = createSlice({
                     return;
                 }
                 state.user = action.payload.user;
-                state.isDemo = false;
             })
             .addCase(signUpWithEmail.rejected, (state, action) => {
                 state.loading = false;
                 state.error = action.payload || 'Sign up failed';
-            })
-            .addCase(enterDemoMode.fulfilled, (state, action) => {
-                state.user = action.payload.user;
-                state.isDemo = true;
-                state.error = null;
-                state.notice = null;
             })
             .addCase(updateAccountCredentials.fulfilled, (state, action) => {
                 if (state.user && action.payload.email) {
@@ -93,7 +89,6 @@ const authSlice = createSlice({
             })
             .addCase(signOutUser.fulfilled, (state) => {
                 state.user = null;
-                state.isDemo = false;
                 state.loading = false;
                 state.error = null;
                 state.notice = null;

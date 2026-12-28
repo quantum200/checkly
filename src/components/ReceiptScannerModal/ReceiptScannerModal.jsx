@@ -19,7 +19,6 @@ import {
 } from '../../utils/dateUtils';
 import { normalizeMerchant, getMerchantInsight } from '../../utils/merchantUtils';
 import { parseQuickExpense } from '../../utils/quickInputParser';
-import { DEMO_SAMPLE_RECEIPTS } from '../../utils/demoData';
 import { parseReceiptScreenshot } from '../../services/receiptParserService';
 import { useSheetSwipeDismiss } from '../../hooks/useSheetSwipeDismiss';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -40,10 +39,6 @@ import {
     SecondaryActionRow,
     SecondaryBtn,
     SecondaryBtnText,
-    SampleSection,
-    SampleTitle,
-    SampleButton,
-    SampleText,
     LoadingBox,
     LoadingText,
     QueueBadge,
@@ -94,7 +89,6 @@ const ReceiptScannerContent = ({
     receipts,
     aliases,
     baseCurrency = 'UAH',
-    isDemo = false,
 }) => {
     const theme = useTheme();
     const { lang, t } = useTranslation();
@@ -317,15 +311,6 @@ const ReceiptScannerContent = ({
         }
     };
 
-    const handleSelectSample = (sample) => {
-        setError('');
-        const prepared = buildDraftFromParsed(sample, aliases, baseCurrency);
-        setQueue([prepared]);
-        setQueueIndex(0);
-        setDraft(prepared);
-        setStep('review');
-    };
-
     const parsedAmount = Number(String(draft.amount).replace(',', '.'));
     const canSave = Boolean(
         draft.merchantName.trim() && Number.isFinite(parsedAmount) && parsedAmount > 0,
@@ -492,25 +477,6 @@ const ReceiptScannerContent = ({
                                 <SecondaryBtnText>{t('scanner.manual')}</SecondaryBtnText>
                             </SecondaryBtn>
                         </SecondaryActionRow>
-
-                        {isDemo && (
-                            <SampleSection>
-                                <SampleTitle>{t('scanner.demoSamplesTitle')}</SampleTitle>
-                                {DEMO_SAMPLE_RECEIPTS.map((sample) => (
-                                    <SampleButton
-                                        key={sample.labelKey}
-                                        onPress={() => handleSelectSample(sample)}
-                                    >
-                                        <SampleText>{t(sample.labelKey)}</SampleText>
-                                        <Feather
-                                            name="arrow-right"
-                                            size={15}
-                                            color={theme.colors.accent}
-                                        />
-                                    </SampleButton>
-                                ))}
-                            </SampleSection>
-                        )}
                     </>
                 )}
 
@@ -721,7 +687,6 @@ export const ReceiptScannerModal = ({
     receipts,
     aliases,
     baseCurrency = 'UAH',
-    isDemo = false,
 }) => {
     if (!visible) {
         return null;
@@ -739,7 +704,6 @@ export const ReceiptScannerModal = ({
                     receipts={receipts}
                     aliases={aliases}
                     baseCurrency={baseCurrency}
-                    isDemo={isDemo}
                 />
             </KeyboardAvoidingView>
         </Modal>

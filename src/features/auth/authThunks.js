@@ -1,10 +1,5 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { supabase, isSupabaseConfigured } from '../../services/supabaseClient';
-import {
-    loadDemoFlag,
-    saveDemoFlag,
-    clearDemoData,
-} from '../../services/storageService';
 import { translate } from '../../utils/i18n';
 
 const getLang = (getState) => getState().language?.code || 'uk';
@@ -34,26 +29,16 @@ export const initAuth = createAsyncThunk(
             if (isSupabaseConfigured && supabase) {
                 const { data, error } = await supabase.auth.getSession();
                 if (!error && data?.session?.user) {
-                    await saveDemoFlag(false);
                     return {
                         user: {
                             id: data.session.user.id,
                             email: data.session.user.email,
                         },
-                        isDemo: false,
                     };
                 }
             }
 
-            const isDemo = await loadDemoFlag();
-            if (isDemo) {
-                return {
-                    user: { id: 'demo-user', email: 'demo@checkly.app' },
-                    isDemo: true,
-                };
-            }
-
-            return { user: null, isDemo: false };
+            return { user: null };
         } catch (error) {
             return rejectWithValue(formatAuthError(error, 'authErrors.restoreFailed', lang));
         }
@@ -75,13 +60,11 @@ export const signInWithEmail = createAsyncThunk(
             if (error) {
                 return rejectWithValue(formatAuthError(error, 'authErrors.signInFailed', lang));
             }
-            await saveDemoFlag(false);
             return {
                 user: {
                     id: data.user.id,
                     email: data.user.email,
                 },
-                isDemo: false,
             };
         } catch (error) {
             return rejectWithValue(formatAuthError(error, 'authErrors.signInNetwork', lang));
@@ -114,19 +97,16 @@ export const signUpWithEmail = createAsyncThunk(
             if (!data.session) {
                 return {
                     user: null,
-                    isDemo: false,
                     needsEmailConfirmation: true,
                     notice: translate(lang, 'welcome.confirmEmailNotice'),
                 };
             }
 
-            await saveDemoFlag(false);
             return {
                 user: {
                     id: data.user.id,
                     email: data.user.email,
                 },
-                isDemo: false,
                 needsEmailConfirmation: false,
             };
         } catch (error) {
@@ -135,18 +115,10 @@ export const signUpWithEmail = createAsyncThunk(
     },
 );
 
-export const enterDemoMode = createAsyncThunk('auth/enterDemo', async () => {
-    await saveDemoFlag(true);
-    return {
-        user: { id: 'demo-user', email: 'demo@checkly.app' },
-        isDemo: true,
-    };
-});
-
 export const updateAccountCredentials = createAsyncThunk(
     'auth/updateAccountCredentials',
     async ({ email, currentPassword, newPassword }, { getState, rejectWithValue }) => {
-        const { user, isDemo } = getState().auth;
+        const { user } = getState().auth;
         const lang = getLang(getState);
         const normalizedEmail = (email || '').trim().toLowerCase();
         const currentEmail = (user?.email || '').trim().toLowerCase();
@@ -155,13 +127,6 @@ export const updateAccountCredentials = createAsyncThunk(
 
         if (wantsEmailChange && !normalizedEmail.includes('@')) {
             return rejectWithValue(translate(lang, 'profile.invalidEmail'));
-        }
-
-        if (isDemo) {
-            return {
-                email: wantsEmailChange ? normalizedEmail : currentEmail,
-                emailConfirmationSent: false,
-            };
         }
 
         if (!isSupabaseConfigured || !supabase || !user) {
@@ -228,15 +193,9 @@ export const updateAccountCredentials = createAsyncThunk(
     },
 );
 
-export const signOutUser = createAsyncThunk('auth/signOut', async (_, { getState }) => {
-    const { isDemo } = getState().auth;
-    if (isDemo) {
-        await clearDemoData();
-        return true;
-    }
+export const signOutUser = createAsyncThunk('auth/signOut', async () => {
     if (isSupabaseConfigured && supabase) {
         await supabase.auth.signOut().catch(() => {});
     }
-    await saveDemoFlag(false);
     return true;
 });

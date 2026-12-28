@@ -5,6 +5,31 @@ import { useTheme } from 'styled-components/native';
 import { DuneContainer, WarpStreaksLayer } from './WelcomeSandDune.styles';
 
 const DUNE_HEIGHT = 150;
+const WEB_DUNE_STYLE_ID = 'checkly-dune-scroll-keyframes';
+
+const WEB_DUNE_KEYFRAMES_CSS = `
+@keyframes checklyDuneScroll {
+    0% {
+        transform: translate3d(-50%, 0px, 0);
+    }
+    100% {
+        transform: translate3d(0%, 0px, 0);
+    }
+}
+`;
+
+const ensureWebDuneKeyframes = () => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') {
+        return;
+    }
+    if (document.getElementById(WEB_DUNE_STYLE_ID)) {
+        return;
+    }
+    const styleEl = document.createElement('style');
+    styleEl.id = WEB_DUNE_STYLE_ID;
+    styleEl.textContent = WEB_DUNE_KEYFRAMES_CSS;
+    document.head.appendChild(styleEl);
+};
 
 const LAYER_CONFIGS = [
     {
@@ -134,23 +159,60 @@ const WARP_STREAKS = Array.from({ length: 24 }, (_, i) => {
 
 const DuneRibbon = ({ config, width, colors, opacityBoost }) => {
     const [drift] = useState(() => new Animated.Value(0));
-    const useNativeDriver = Platform.OS !== 'web';
+    const isWeb = Platform.OS === 'web';
 
     useEffect(() => {
+        if (isWeb) {
+            ensureWebDuneKeyframes();
+            return undefined;
+        }
         drift.setValue(0);
         const loop = Animated.loop(
             Animated.timing(drift, {
                 toValue: 1,
                 duration: config.duration,
                 easing: Easing.linear,
-                useNativeDriver,
+                useNativeDriver: true,
             }),
         );
         loop.start();
         return () => loop.stop();
-    }, [drift, config.duration, useNativeDriver]);
+    }, [drift, config.duration, isWeb]);
 
     const points = useMemo(() => buildDunePoints(config, width), [config, width]);
+
+    const svgContent = (
+        <Svg width={width * 2} height={DUNE_HEIGHT}>
+            {points.map((pt) => (
+                <Circle
+                    key={pt.id}
+                    cx={pt.cx}
+                    cy={pt.cy}
+                    r={pt.r}
+                    fill={colors[pt.tone]}
+                    fillOpacity={Math.min(0.88, pt.opacity * opacityBoost)}
+                />
+            ))}
+        </Svg>
+    );
+
+    if (isWeb) {
+        return (
+            <div
+                style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: width * 2,
+                    height: DUNE_HEIGHT,
+                    willChange: 'transform',
+                    animation: `checklyDuneScroll ${config.duration}ms linear infinite`,
+                }}
+            >
+                {svgContent}
+            </div>
+        );
+    }
 
     const translateX = drift.interpolate({
         inputRange: [0, 1],
@@ -168,18 +230,7 @@ const DuneRibbon = ({ config, width, colors, opacityBoost }) => {
                 transform: [{ translateX }],
             }}
         >
-            <Svg width={width * 2} height={DUNE_HEIGHT}>
-                {points.map((pt) => (
-                    <Circle
-                        key={pt.id}
-                        cx={pt.cx}
-                        cy={pt.cy}
-                        r={pt.r}
-                        fill={colors[pt.tone]}
-                        fillOpacity={Math.min(0.88, pt.opacity * opacityBoost)}
-                    />
-                ))}
-            </Svg>
+            {svgContent}
         </Animated.View>
     );
 };
@@ -194,7 +245,7 @@ export const WelcomeSandDune = ({ warping = false }) => {
         const anim = warping
             ? Animated.timing(warpAnim, {
                   toValue: 1,
-                  duration: 320,
+                  duration: 280,
                   easing: Easing.in(Easing.cubic),
                   useNativeDriver,
               })

@@ -16,12 +16,6 @@ export const TopBar = styled.View`
     min-height: 36px;
 `;
 
-export const TopLeftGroup = styled.View`
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-`;
-
 export const LangTogglePill = styled.View`
     flex-direction: row;
     background-color: ${(props) => props.theme.colors.surface};
@@ -41,24 +35,6 @@ export const LangOptionText = styled.Text`
     font-weight: 700;
     color: ${(props) =>
         props.$active ? props.theme.colors.accent : props.theme.colors.textSecondary};
-    ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
-`;
-
-export const DemoChip = styled.View`
-    flex-direction: row;
-    align-items: center;
-    gap: 5px;
-    padding: 7px 14px;
-    border-radius: ${(props) => props.theme.radii.pill}px;
-    background-color: ${(props) => props.theme.colors.accentSoft};
-    border-width: 1px;
-    border-color: ${(props) => props.theme.colors.accentBorder};
-`;
-
-export const DemoChipText = styled.Text`
-    font-size: 12px;
-    font-weight: 600;
-    color: ${(props) => props.theme.colors.accent};
     ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
 `;
 

@@ -19,10 +19,11 @@ const AppNavigator = () => {
     const dispatch = useDispatch();
     const router = useRouter();
     const segments = useSegments();
-    const { user, isDemo, isInitialized } = useSelector((state) => state.auth);
+    const { user, isInitialized } = useSelector((state) => state.auth);
     const themeMode = useSelector((state) => state.theme.mode);
     const lang = useSelector((state) => state.language.code);
     const activeTheme = getThemeByMode(themeMode);
+    const userId = user?.id || null;
 
     useEffect(() => {
         dispatch(initTheme());
@@ -68,14 +69,15 @@ const AppNavigator = () => {
         }
         const {
             data: { subscription },
-        } = supabase.auth.onAuthStateChange((_event, session) => {
+        } = supabase.auth.onAuthStateChange((event, session) => {
             if (session?.user) {
                 dispatch(
                     setAuthSession({
                         user: { id: session.user.id, email: session.user.email },
-                        isDemo: false,
                     }),
                 );
+            } else if (event === 'SIGNED_OUT') {
+                dispatch(setAuthSession({ user: null }));
             }
         });
 
@@ -83,22 +85,22 @@ const AppNavigator = () => {
     }, [dispatch]);
 
     useEffect(() => {
-        if (isInitialized && user) {
+        if (isInitialized && userId) {
             dispatch(loadBudgetData());
         }
-    }, [dispatch, isInitialized, user, isDemo]);
+    }, [dispatch, isInitialized, userId]);
 
     useEffect(() => {
         if (!isInitialized) {
             return;
         }
         const inAuthGroup = segments[0] === '(auth)';
-        if (!user && !inAuthGroup) {
+        if (!userId && !inAuthGroup) {
             router.replace('/(auth)/welcome');
-        } else if (user && inAuthGroup) {
+        } else if (userId && inAuthGroup) {
             router.replace('/(tabs)');
         }
-    }, [user, isInitialized, segments, router]);
+    }, [userId, isInitialized, segments, router]);
 
     return (
         <ThemeProvider theme={activeTheme}>
