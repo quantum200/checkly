@@ -122,18 +122,6 @@ const BRAND_ICONS = [
         ],
     },
     {
-        id: 'applemusic',
-        pattern: /apple\s*music/i,
-        viewBox: '0 0 24 24',
-        brandColorLight: '#D92D53',
-        brandBgLight: '#FDEEF2',
-        brandColorDark: '#FF6B8A',
-        brandBgDark: '#331822',
-        paths: [
-            'M19.5 2.4c0-.5-.4-.9-.9-.8L9.6 3.5c-.5.1-.9.6-.9 1.1v11.6c-.7-.3-1.5-.4-2.3-.2-1.8.4-3 1.9-2.7 3.5.3 1.6 2 2.5 3.8 2.1 1.6-.4 2.7-1.6 2.7-3.1V9.3l7.8-1.6v6.9c-.7-.3-1.5-.4-2.3-.2-1.8.4-3 1.9-2.7 3.5.3 1.6 2 2.5 3.8 2.1 1.6-.4 2.7-1.6 2.7-3.1V2.4Z',
-        ],
-    },
-    {
         id: 'apple',
         pattern: /(apple|app\s*store)/i,
         viewBox: '0 0 24 24',
@@ -526,7 +514,6 @@ const BRAND_BANNERS = {
     glovo: { gradient: ['#FFE07D', '#FFC23A', '#DF9208'], ink: '#1A1610', isLight: true },
     openai: { gradient: ['#3D3D45', '#232329', '#101014'], ink: '#FFFFFF', isLight: false },
     icloud: { gradient: ['#5BA8FA', '#3582DE', '#1C52A6'], ink: '#FFFFFF', isLight: false },
-    applemusic: { gradient: ['#FF5C7C', '#E62E56', '#9E1234'], ink: '#FFFFFF', isLight: false },
     apple: { gradient: ['#42424A', '#26262C', '#121216'], ink: '#FFFFFF', isLight: false },
     spotify: { gradient: ['#37D66E', '#1DB452', '#0E7332'], ink: '#FFFFFF', isLight: false },
     youtube: { gradient: ['#F54E4E', '#D92525', '#8F1010'], ink: '#FFFFFF', isLight: false },

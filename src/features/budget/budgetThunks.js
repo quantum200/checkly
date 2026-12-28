@@ -48,7 +48,7 @@ export const loadBudgetData = createAsyncThunk(
                 throw aliasesRes.error;
             }
             if (incomesRes.error) {
-                throw incomesRes.error;
+                console.error('Could not load incomes:', incomesRes.error);
             }
 
             let profile = profileRes.data;
