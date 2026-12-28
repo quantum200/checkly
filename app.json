@@ -1,24 +1,58 @@
 {
-  "expo": {
-    "name": "Checkly-App",
-    "slug": "Checkly-App",
-    "version": "1.0.0",
-    "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "ios": {
-      "supportsTablet": true
-    },
-    "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
-    },
-    "web": {
-      "favicon": "./assets/favicon.png"
+    "expo": {
+        "name": "Checkly",
+        "slug": "checkly",
+        "version": "1.0.0",
+        "scheme": "checkly",
+        "orientation": "portrait",
+        "icon": "./assets/icon.png",
+        "userInterfaceStyle": "automatic",
+        "splash": {
+            "backgroundColor": "#FFFFFF"
+        },
+        "ios": {
+            "supportsTablet": false,
+            "bundleIdentifier": "com.checkly.app",
+            "infoPlist": {
+                "NSPhotoLibraryUsageDescription": "Доступ до галереї потрібен для завантаження скріншотів чеків.",
+                "NSCameraUsageDescription": "Доступ до камери потрібен для фотографування паперових чеків."
+            }
+        },
+        "android": {
+            "package": "com.checkly.app",
+            "adaptiveIcon": {
+                "backgroundColor": "#111114",
+                "foregroundImage": "./assets/icon.png"
+            }
+        },
+        "web": {
+            "bundler": "metro",
+            "output": "single",
+            "favicon": "./assets/favicon.png",
+            "name": "Checkly",
+            "shortName": "Checkly",
+            "description": "Щоденний трекер чеків, закладів і підписок",
+            "lang": "uk",
+            "themeColor": "#FFFFFF",
+            "backgroundColor": "#FFFFFF",
+            "display": "standalone",
+            "startUrl": "/",
+            "scope": "/"
+        },
+        "plugins": [
+            [
+                "expo-router",
+                {
+                    "root": "./src/app"
+                }
+            ],
+            "expo-secure-store",
+            [
+                "expo-image-picker",
+                {
+                    "photosPermission": "Доступ до галереї потрібен для завантаження скріншотів чеків."
+                }
+            ]
+        ]
     }
-  }
 }

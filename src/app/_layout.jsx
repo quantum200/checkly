@@ -1,0 +1,126 @@
+import { useEffect } from 'react';
+import { Platform } from 'react-native';
+import { Slot, useRouter, useSegments } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { Provider, useDispatch, useSelector } from 'react-redux';
+import { ThemeProvider } from 'styled-components/native';
+import { store } from '../store/store';
+import { getThemeByMode } from '../styles/theme';
+import { initAuth } from '../features/auth/authThunks';
+import { setAuthSession } from '../features/auth/authSlice';
+import { loadBudgetData } from '../features/budget/budgetThunks';
+import { initTheme } from '../features/theme/themeSlice';
+import { initLanguage } from '../features/language/languageSlice';
+import { supabase, isSupabaseConfigured } from '../services/supabaseClient';
+import { AppShell } from '../components/AppShell/AppShell';
+
+const AppNavigator = () => {
+    const dispatch = useDispatch();
+    const router = useRouter();
+    const segments = useSegments();
+    const { user, isDemo, isInitialized } = useSelector((state) => state.auth);
+    const themeMode = useSelector((state) => state.theme.mode);
+    const lang = useSelector((state) => state.language.code);
+    const activeTheme = getThemeByMode(themeMode);
+
+    useEffect(() => {
+        dispatch(initTheme());
+        dispatch(initLanguage());
+        dispatch(initAuth());
+
+        if (Platform.OS === 'web' && typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+            const isLocalhost =
+                window.location.hostname === 'localhost' ||
+                window.location.hostname === '127.0.0.1';
+
+            if (isLocalhost) {
+                navigator.serviceWorker.getRegistrations().then((regs) => {
+                    regs.forEach((reg) => reg.unregister());
+                });
+                if ('caches' in window) {
+                    window.caches.keys().then((keys) => {
+                        keys.forEach((key) => window.caches.delete(key));
+                    });
+                }
+            } else {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            }
+        }
+    }, [dispatch]);
+
+    useEffect(() => {
+        if (Platform.OS !== 'web' || typeof document === 'undefined') {
+            return;
+        }
+        document.documentElement.lang = lang;
+        document.documentElement.style.backgroundColor = activeTheme.colors.backdrop;
+        document.body.style.backgroundColor = activeTheme.colors.backdrop;
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+            metaTheme.setAttribute('content', activeTheme.colors.bg);
+        }
+    }, [activeTheme, lang]);
+
+    useEffect(() => {
+        if (!isSupabaseConfigured || !supabase) {
+            return undefined;
+        }
+        const {
+            data: { subscription },
+        } = supabase.auth.onAuthStateChange((_event, session) => {
+            if (session?.user) {
+                dispatch(
+                    setAuthSession({
+                        user: { id: session.user.id, email: session.user.email },
+                        isDemo: false,
+                    }),
+                );
+            }
+        });
+
+        return () => subscription.unsubscribe();
+    }, [dispatch]);
+
+    useEffect(() => {
+        if (isInitialized && user) {
+            dispatch(loadBudgetData());
+        }
+    }, [dispatch, isInitialized, user, isDemo]);
+
+    useEffect(() => {
+        if (!isInitialized) {
+            return;
+        }
+        const inAuthGroup = segments[0] === '(auth)';
+        if (!user && !inAuthGroup) {
+            router.replace('/(auth)/welcome');
+        } else if (user && inAuthGroup) {
+            router.replace('/(tabs)');
+        }
+    }, [user, isInitialized, segments, router]);
+
+    return (
+        <ThemeProvider theme={activeTheme}>
+            <SafeAreaView
+                style={{ flex: 1, backgroundColor: activeTheme.colors.bg }}
+                edges={['top']}
+            >
+                <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
+                <AppShell>
+                    <Slot />
+                </AppShell>
+            </SafeAreaView>
+        </ThemeProvider>
+    );
+};
+
+export default function RootLayout() {
+    return (
+        <Provider store={store}>
+            <SafeAreaProvider>
+                <AppNavigator />
+            </SafeAreaProvider>
+        </Provider>
+    );
+}
