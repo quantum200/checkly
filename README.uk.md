@@ -22,7 +22,7 @@
 
 - **Mobile та Web PWA:** Expo SDK 58, React Native, Expo Router, чистий JavaScript (ES6+), `styled-components/native`, Redux Toolkit, `react-native-svg`, `expo-haptics`
 - **База даних та авторизація:** Supabase (PostgreSQL, Auth, Row-Level Security)
-- **Бекенд розпізнавання чеків:** Vercel Function (`api/parse-receipt.js`) на базі `@google/genai` (`gemini-3.5-flash-lite` як основна модель із резервною `gemini-3.5-flash`)
+- **Бекенд розпізнавання чеків:** Vercel Function (`api/parse-receipt.mjs`) на базі `@google/genai` (`gemini-3.5-flash-lite` як основна модель із резервною `gemini-3.5-flash`)
 
 ---
 
@@ -60,7 +60,7 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 
 - `EXPO_PUBLIC_SUPABASE_URL` і `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — публічні клієнтські параметри Supabase Auth та PostgREST (доступ до даних обмежено політиками PostgreSQL RLS).
 - `EXPO_PUBLIC_API_BASE_URL` — для локальної розробки вкажи `http://localhost:3001` (Expo Go на телефоні автоматично підставляє локальну IP-адресу ПК). На Vercel залиш порожнім, щоб PWA зверталась до `/api/parse-receipt` на тому ж домені.
-- `GEMINI_API_KEY` — використовується лише на сервері всередині `api/parse-receipt.js` і ніколи не потрапляє у клієнтську збірку.
+- `GEMINI_API_KEY` — використовується лише на сервері всередині `api/parse-receipt.mjs` і ніколи не потрапляє у клієнтську збірку.
 
 ---
 
@@ -95,7 +95,7 @@ npm run build:web
 
 ## Деплой на Vercel
 
-1. Імпортуй репозиторій у Vercel (`vercel.json` уже налаштований: збирає `npx expo export --platform web` у `dist/` та підключає `api/parse-receipt.js`).
+1. Імпортуй репозиторій у Vercel (`vercel.json` уже налаштований: збирає `npx expo export --platform web` у `dist/` та підключає `api/parse-receipt.mjs`).
 2. Додай змінні середовища у **Vercel Project Settings → Environment Variables**:
    - `EXPO_PUBLIC_SUPABASE_URL`
    - `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`

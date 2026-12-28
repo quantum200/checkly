@@ -2,7 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { POST, OPTIONS } from '../api/parse-receipt.js';
+import { POST, OPTIONS } from '../api/parse-receipt.mjs';
 
 const loadLocalEnv = () => {
     const envPath = path.resolve(process.cwd(), '.env');

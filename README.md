@@ -22,7 +22,7 @@ A mobile-first Expo (React Native + Web PWA) expense tracker designed around **s
 
 - **Mobile & Web PWA:** Expo SDK 58, React Native, Expo Router, pure JavaScript (ES6+), `styled-components/native`, Redux Toolkit, `react-native-svg`, `expo-haptics`
 - **Database & Auth:** Supabase (PostgreSQL, Auth, Row-Level Security)
-- **AI Parsing Backend:** Vercel Function (`api/parse-receipt.js`) powered by `@google/genai` (`gemini-3.5-flash-lite` primary with `gemini-3.5-flash` fallback)
+- **AI Parsing Backend:** Vercel Function (`api/parse-receipt.mjs`) powered by `@google/genai` (`gemini-3.5-flash-lite` primary with `gemini-3.5-flash` fallback)
 
 ---
 
@@ -60,7 +60,7 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 
 - `EXPO_PUBLIC_SUPABASE_URL` & `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — Public client credentials for Supabase Auth & PostgREST (protected by PostgreSQL RLS policies).
 - `EXPO_PUBLIC_API_BASE_URL` — For local development, set to `http://localhost:3001` (Expo Go on a phone automatically resolves your PC's LAN IP). Leave empty on Vercel so the PWA calls same-origin `/api/parse-receipt`.
-- `GEMINI_API_KEY` — Server-side only; used exclusively inside `api/parse-receipt.js` and never bundled into the client.
+- `GEMINI_API_KEY` — Server-side only; used exclusively inside `api/parse-receipt.mjs` and never bundled into the client.
 
 ---
 
@@ -95,7 +95,7 @@ npm run build:web
 
 ## Deploying to Vercel
 
-1. Import this repository into Vercel (`vercel.json` is preconfigured to build `npx expo export --platform web` into `dist/` and expose `api/parse-receipt.js`).
+1. Import this repository into Vercel (`vercel.json` is preconfigured to build `npx expo export --platform web` into `dist/` and expose `api/parse-receipt.mjs`).
 2. Add the environment variables in **Vercel Project Settings → Environment Variables**:
    - `EXPO_PUBLIC_SUPABASE_URL`
    - `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`

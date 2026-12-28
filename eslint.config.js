@@ -37,7 +37,7 @@ module.exports = [
         },
     },
     {
-        files: ['api/**/*.js', 'scripts/**/*.mjs'],
+        files: ['api/**/*.{js,mjs}', 'scripts/**/*.mjs'],
         languageOptions: {
             ecmaVersion: 'latest',
             sourceType: 'module',
