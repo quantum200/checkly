@@ -55,6 +55,33 @@ export const ThemeSwitchRow = styled.View`
     overflow: visible;
 `;
 
+export const BudgetEntryRow = styled.View`
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+`;
+
+export const BudgetEntryRight = styled.View`
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+`;
+
+export const BudgetLimitPill = styled.View`
+    padding: 5px 10px;
+    border-radius: ${(props) => props.theme.radii.pill}px;
+    background-color: ${(props) => props.theme.colors.accentSoft};
+`;
+
+export const BudgetLimitPillText = styled.Text`
+    font-size: 12px;
+    font-weight: 700;
+    font-variant: tabular-nums;
+    color: ${(props) => props.theme.colors.accent};
+    ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
+`;
+
 export const FieldLabel = styled.Text`
     font-size: 12px;
     font-weight: 500;
@@ -69,35 +96,6 @@ export const Input = styled.TextInput`
     padding: 12px 14px;
     font-size: 15px;
     color: ${(props) => props.theme.colors.text};
-    ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
-`;
-
-export const LivePreviewBox = styled.View`
-    position: relative;
-    overflow: hidden;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: 11px 12px;
-    border-radius: ${(props) => props.theme.radii.md}px;
-    background-color: ${(props) => props.theme.colors.accentSoft};
-    margin-top: 2px;
-`;
-
-export const LivePreviewLabel = styled.Text`
-    z-index: 1;
-    font-size: 12px;
-    font-weight: 500;
-    color: ${(props) => props.theme.colors.textSecondary};
-    ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
-`;
-
-export const LivePreviewValue = styled.Text`
-    z-index: 1;
-    font-size: 13px;
-    font-weight: 700;
-    font-variant: tabular-nums;
-    color: ${(props) => props.theme.colors.accent};
     ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
 `;
 
@@ -122,29 +120,6 @@ export const ChipText = styled.Text`
     font-weight: 600;
     color: ${(props) =>
         props.$active ? props.theme.colors.accent : props.theme.colors.textSecondary};
-    ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
-`;
-
-export const SaveActionWrap = styled.View`
-    position: relative;
-    overflow: visible;
-    margin-top: 4px;
-`;
-
-export const PrimaryButton = styled.View`
-    flex-direction: row;
-    gap: 6px;
-    background-color: ${(props) => props.theme.colors.accent};
-    border-radius: ${(props) => props.theme.radii.pill}px;
-    padding: 13px;
-    align-items: center;
-    justify-content: center;
-`;
-
-export const PrimaryButtonText = styled.Text`
-    font-size: 14px;
-    font-weight: 600;
-    color: ${(props) => props.theme.colors.accentText};
     ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
 `;
 

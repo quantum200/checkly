@@ -1,4 +1,4 @@
-const CACHE_NAME = 'checkly-shell-v5';
+const CACHE_NAME = 'checkly-shell-v6';
 const CORE_ASSETS = ['/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {

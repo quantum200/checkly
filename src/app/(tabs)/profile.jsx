@@ -1,5 +1,6 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { ScrollView } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useDispatch, useSelector } from 'react-redux';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from 'styled-components/native';
@@ -11,18 +12,14 @@ import {
     addMerchantAlias,
     deleteMerchantAlias,
 } from '../../features/budget/budgetThunks';
-import { getLocalizedCurrencies, getCurrencySymbol } from '../../utils/currency';
+import { formatMoney } from '../../utils/currency';
 import { getLocalizedCategories } from '../../utils/categories';
 import { calculateBudgetSummary } from '../../utils/budgetMath';
 import { SUPPORTED_LANGUAGES } from '../../utils/i18n';
-import { triggerSelectionHaptic, triggerSuccessHaptic } from '../../utils/haptics';
-import { useAnimatedNumber } from '../../hooks/useAnimatedNumber';
 import { useTranslation } from '../../hooks/useTranslation';
 import { PopPressable } from '../../components/PopPressable/PopPressable';
 import { AccountCard } from '../../components/AccountCard/AccountCard';
 import { SegmentedPillSwitch } from '../../components/SegmentedPillSwitch/SegmentedPillSwitch';
-import { LivePreviewSand } from '../../components/LivePreviewSand/LivePreviewSand';
-import { SandBurst } from '../../components/SandBurst/SandBurst';
 import {
     Screen,
     ContentPad,
@@ -32,17 +29,15 @@ import {
     CardSubtitle,
     AccountInfo,
     ThemeSwitchRow,
+    BudgetEntryRow,
+    BudgetEntryRight,
+    BudgetLimitPill,
+    BudgetLimitPillText,
     FieldLabel,
     Input,
-    LivePreviewBox,
-    LivePreviewLabel,
-    LivePreviewValue,
     ChipsRow,
     Chip,
     ChipText,
-    SaveActionWrap,
-    PrimaryButton,
-    PrimaryButtonText,
     SecondaryButton,
     SecondaryButtonText,
     AccordionHeader,
@@ -58,6 +53,7 @@ import {
 
 export default function ProfileScreen() {
     const dispatch = useDispatch();
+    const router = useRouter();
     const theme = useTheme();
     const { lang, t } = useTranslation();
     const { user } = useSelector((state) => state.auth);
@@ -66,31 +62,12 @@ export default function ProfileScreen() {
     );
     const themeMode = useSelector((state) => state.theme.mode);
 
-    const [budgetDraft, setBudgetDraft] = useState(null);
-    const [fixedDraft, setFixedDraft] = useState(null);
-    const [currencyDraft, setCurrencyDraft] = useState(null);
-    const [savedHint, setSavedHint] = useState(false);
-    const [saveBurstKey, setSaveBurstKey] = useState(0);
-    const savedTimerRef = useRef(null);
-
     const [aliasesOpen, setAliasesOpen] = useState(false);
     const [rawPattern, setRawPattern] = useState('');
     const [normalizedName, setNormalizedName] = useState('');
     const [aliasCategory, setAliasCategory] = useState('groceries');
 
-    useEffect(() => {
-        return () => {
-            if (savedTimerRef.current) {
-                clearTimeout(savedTimerRef.current);
-            }
-        };
-    }, []);
-
-    const monthlyBudget = budgetDraft ?? String(profile.monthly_budget ?? 20000);
-    const fixedExpenses = fixedDraft ?? String(profile.fixed_expenses ?? 0);
-    const currency = currencyDraft ?? (profile.currency || 'UAH');
-
-    const currencies = useMemo(() => getLocalizedCurrencies(lang), [lang]);
+    const baseCurrency = profile.currency || 'UAH';
     const categories = useMemo(() => getLocalizedCategories(lang), [lang]);
 
     const themeOptions = useMemo(
@@ -110,44 +87,25 @@ export default function ProfileScreen() {
         [],
     );
 
-    const livePreview = useMemo(() => {
+    const summary = useMemo(() => {
         return calculateBudgetSummary({
-            profile: {
-                ...profile,
-                monthly_budget: Number(String(monthlyBudget).replace(',', '.')) || 0,
-                fixed_expenses: Number(String(fixedExpenses).replace(',', '.')) || 0,
-                currency,
-            },
+            profile,
             receipts,
             subscriptions,
             incomes,
             monthKey: selectedMonth,
         });
-    }, [profile, monthlyBudget, fixedExpenses, currency, receipts, subscriptions, incomes, selectedMonth]);
+    }, [profile, receipts, subscriptions, incomes, selectedMonth]);
 
-    const animatedPreviewLimit = useAnimatedNumber(livePreview.safeDailyLimit, 280);
-    const previewCurrencySymbol = getCurrencySymbol(currency);
-    const previewSignal = `${Math.round(livePreview.safeDailyLimit)}-${currency}`;
-
-    const handleSaveBudget = async () => {
-        await dispatch(
-            updateProfile({
-                monthly_budget: Number(String(monthlyBudget).replace(',', '.')) || 0,
-                fixed_expenses: Number(String(fixedExpenses).replace(',', '.')) || 0,
-                currency,
-            }),
-        ).unwrap();
-        setBudgetDraft(null);
-        setFixedDraft(null);
-        setCurrencyDraft(null);
-        triggerSuccessHaptic();
-        setSaveBurstKey((prev) => prev + 1);
-        setSavedHint(true);
-        if (savedTimerRef.current) {
-            clearTimeout(savedTimerRef.current);
-        }
-        savedTimerRef.current = setTimeout(() => setSavedHint(false), 2200);
-    };
+    const budgetSummarySubtitle =
+        summary.incomesTotal > 0
+            ? t('budgetScreen.profileSubtitleWithIncome', {
+                  available: formatMoney(summary.spendableBudget, baseCurrency),
+                  income: formatMoney(summary.incomesTotal, baseCurrency),
+              })
+            : t('budgetScreen.profileSubtitleBasic', {
+                  available: formatMoney(summary.spendableBudget, baseCurrency),
+              });
 
     const handleAddAlias = async () => {
         if (!rawPattern.trim() || !normalizedName.trim()) {
@@ -208,14 +166,6 @@ export default function ProfileScreen() {
         dispatch(setLanguageAsync(nextLang));
     };
 
-    const handleSelectCurrency = (nextCode) => {
-        if (nextCode === currency) {
-            return;
-        }
-        triggerSelectionHaptic();
-        setCurrencyDraft(nextCode);
-    };
-
     return (
         <Screen>
             <ScrollView showsVerticalScrollIndicator={false}>
@@ -228,6 +178,38 @@ export default function ProfileScreen() {
                         onSaveAccount={handleSaveAccount}
                         onLogout={handleLogout}
                     />
+
+                    <PopPressable
+                        scaleTo={1.02}
+                        haptic
+                        onPress={() => router.push('/budget')}
+                    >
+                        <Card>
+                            <BudgetEntryRow>
+                                <AccountInfo>
+                                    <CardTitle>{t('budgetScreen.title')}</CardTitle>
+                                    <CardSubtitle numberOfLines={1}>
+                                        {budgetSummarySubtitle}
+                                    </CardSubtitle>
+                                </AccountInfo>
+                                <BudgetEntryRight>
+                                    <BudgetLimitPill>
+                                        <BudgetLimitPillText>
+                                            {`${formatMoney(
+                                                summary.safeDailyLimit,
+                                                baseCurrency,
+                                            )} ${t('common.perDay')}`}
+                                        </BudgetLimitPillText>
+                                    </BudgetLimitPill>
+                                    <Feather
+                                        name="chevron-right"
+                                        size={18}
+                                        color={theme.colors.textMuted}
+                                    />
+                                </BudgetEntryRight>
+                            </BudgetEntryRow>
+                        </Card>
+                    </PopPressable>
 
                     <Card>
                         <ThemeSwitchRow>
@@ -257,72 +239,6 @@ export default function ProfileScreen() {
                                 burstStyle="ripple"
                             />
                         </ThemeSwitchRow>
-                    </Card>
-
-                    <Card>
-                        <CardTitle>{t('profile.budgetTitle')}</CardTitle>
-                        <CardSubtitle>{t('profile.budgetSubtitle')}</CardSubtitle>
-
-                        <FieldLabel>{t('profile.monthlyBudgetLabel')}</FieldLabel>
-                        <Input
-                            value={monthlyBudget}
-                            onChangeText={setBudgetDraft}
-                            keyboardType="decimal-pad"
-                            placeholder="20000"
-                            placeholderTextColor={theme.colors.textMuted}
-                        />
-
-                        <FieldLabel>{t('profile.fixedExpensesLabel')}</FieldLabel>
-                        <Input
-                            value={fixedExpenses}
-                            onChangeText={setFixedDraft}
-                            keyboardType="decimal-pad"
-                            placeholder="0"
-                            placeholderTextColor={theme.colors.textMuted}
-                        />
-
-                        <FieldLabel>{t('profile.currencyLabel')}</FieldLabel>
-                        <ChipsRow>
-                            {currencies.map((item) => (
-                                <Chip
-                                    key={item.code}
-                                    $active={currency === item.code}
-                                    onPress={() => handleSelectCurrency(item.code)}
-                                >
-                                    <ChipText $active={currency === item.code}>
-                                        {item.label}
-                                    </ChipText>
-                                </Chip>
-                            ))}
-                        </ChipsRow>
-
-                        <LivePreviewBox>
-                            <LivePreviewSand signal={previewSignal} />
-                            <LivePreviewLabel>{t('profile.livePreviewLabel')}</LivePreviewLabel>
-                            <LivePreviewValue>
-                                {`${animatedPreviewLimit} ${previewCurrencySymbol} ${t('common.perDay')}`}
-                            </LivePreviewValue>
-                        </LivePreviewBox>
-
-                        <SaveActionWrap>
-                            <PopPressable scaleTo={1.03} onPress={handleSaveBudget}>
-                                <PrimaryButton>
-                                    {savedHint && (
-                                        <Feather
-                                            name="check"
-                                            size={15}
-                                            color={theme.colors.accentText}
-                                        />
-                                    )}
-                                    <PrimaryButtonText>
-                                        {savedHint
-                                            ? t('common.saved')
-                                            : t('profile.saveSettings')}
-                                    </PrimaryButtonText>
-                                </PrimaryButton>
-                            </PopPressable>
-                            <SandBurst triggerKey={saveBurstKey} mode="radial" duration={500} />
-                        </SaveActionWrap>
                     </Card>
 
                     <Card>

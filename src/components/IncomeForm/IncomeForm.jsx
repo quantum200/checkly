@@ -35,8 +35,9 @@ import {
 } from './IncomeForm.styles';
 
 const INCOME_PRESETS = [
+    { id: 'salary', key: 'incomes.presetSalary', icon: 'briefcase', recurring: true },
     { id: 'scholarship', key: 'incomes.presetScholarship', icon: 'book-open', recurring: true },
-    { id: 'vpo', key: 'incomes.presetVpo', icon: 'shield', recurring: true },
+    { id: 'benefits', key: 'incomes.presetBenefits', icon: 'shield', recurring: true },
     { id: 'card', key: 'incomes.presetCard', icon: 'credit-card', recurring: false },
     { id: 'cash', key: 'incomes.presetCash', icon: 'dollar-sign', recurring: false },
     { id: 'other', key: 'incomes.presetOther', icon: 'plus-circle', recurring: false },

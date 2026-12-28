@@ -8,7 +8,6 @@ import {
     addReceipt,
     updateReceipt,
     deleteReceipt,
-    addIncome,
 } from '../../features/budget/budgetThunks';
 import { getLocalizedCategories, getCategoryMeta } from '../../utils/categories';
 import { convertCurrency, formatMoney, getCurrencySymbol } from '../../utils/currency';
@@ -264,11 +263,6 @@ export default function SpendingScreen() {
         triggerSuccessHaptic();
     };
 
-    const handleSaveIncome = async (incomePayload) => {
-        await dispatch(addIncome(incomePayload)).unwrap();
-        triggerSuccessHaptic();
-    };
-
     const handleUpdateReceipt = async (id, updates) => {
         await dispatch(updateReceipt({ id, updates })).unwrap();
     };
@@ -497,7 +491,6 @@ export default function SpendingScreen() {
                 visible={scannerOpen}
                 onClose={() => setScannerOpen(false)}
                 onSaveReceipt={handleSaveReceipt}
-                onSaveIncome={handleSaveIncome}
                 receipts={receipts}
                 aliases={aliases}
                 baseCurrency={baseCurrency}

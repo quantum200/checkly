@@ -45,10 +45,6 @@ export const CloseButton = styled.Pressable`
     justify-content: center;
 `;
 
-export const ModeSwitchWrap = styled.View`
-    margin-bottom: 14px;
-`;
-
 export const QuickLineWrap = styled.View`
     flex-direction: row;
     align-items: center;

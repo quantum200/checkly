@@ -8,9 +8,6 @@ import {
     addReceipt,
     updateReceipt,
     deleteReceipt,
-    addIncome,
-    updateIncome,
-    deleteIncome,
 } from '../../features/budget/budgetThunks';
 import { calculateBudgetSummary, getAvailableMonthBounds } from '../../utils/budgetMath';
 import { getMonthKey } from '../../utils/dateUtils';
@@ -24,7 +21,6 @@ import { ReceiptItem } from '../../components/ReceiptItem/ReceiptItem';
 import { EmptyReceiptsCard } from '../../components/EmptyReceiptsCard/EmptyReceiptsCard';
 import { ReceiptScannerModal } from '../../components/ReceiptScannerModal/ReceiptScannerModal';
 import { ReceiptDetailModal } from '../../components/ReceiptDetailModal/ReceiptDetailModal';
-import { IncomesModal } from '../../components/IncomesModal/IncomesModal';
 import {
     Screen,
     ContentPad,
@@ -47,7 +43,6 @@ export default function HomeScreen() {
         useSelector((state) => state.budget);
 
     const [scannerOpen, setScannerOpen] = useState(false);
-    const [incomesOpen, setIncomesOpen] = useState(false);
     const [selectedReceipt, setSelectedReceipt] = useState(null);
 
     const monthBounds = useMemo(() => {
@@ -100,20 +95,6 @@ export default function HomeScreen() {
         await dispatch(deleteReceipt(id)).unwrap();
     };
 
-    const handleAddIncome = async (incomePayload) => {
-        await dispatch(addIncome(incomePayload)).unwrap();
-        triggerSuccessHaptic();
-    };
-
-    const handleUpdateIncome = async (id, updates) => {
-        await dispatch(updateIncome({ id, updates })).unwrap();
-        triggerSuccessHaptic();
-    };
-
-    const handleDeleteIncome = async (id) => {
-        await dispatch(deleteIncome(id)).unwrap();
-    };
-
     return (
         <Screen>
             <ScrollView
@@ -142,7 +123,7 @@ export default function HomeScreen() {
                     <SafeBudgetCard
                         summary={summary}
                         onPressSpent={() => router.push('/(tabs)/spending')}
-                        onPressAvailable={() => setIncomesOpen(true)}
+                        onPressAvailable={() => router.push('/budget')}
                         onPressSubscriptions={() => router.push('/(tabs)/subscriptions')}
                     />
 
@@ -180,7 +161,6 @@ export default function HomeScreen() {
                 visible={scannerOpen}
                 onClose={() => setScannerOpen(false)}
                 onSaveReceipt={handleSaveReceipt}
-                onSaveIncome={handleAddIncome}
                 receipts={receipts}
                 aliases={aliases}
                 baseCurrency={profile.currency || 'UAH'}
@@ -192,21 +172,6 @@ export default function HomeScreen() {
                 onClose={() => setSelectedReceipt(null)}
                 onUpdate={handleUpdateReceipt}
                 onDelete={handleDeleteReceipt}
-            />
-
-            <IncomesModal
-                visible={incomesOpen}
-                onClose={() => setIncomesOpen(false)}
-                summary={summary}
-                incomes={incomes}
-                monthKey={effectiveMonth}
-                onAddIncome={handleAddIncome}
-                onUpdateIncome={handleUpdateIncome}
-                onDeleteIncome={handleDeleteIncome}
-                onOpenBudgetSettings={() => {
-                    setIncomesOpen(false);
-                    router.push('/(tabs)/profile');
-                }}
             />
         </Screen>
     );
