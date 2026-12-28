@@ -11,7 +11,7 @@ A mobile-first Expo (React Native + Web PWA) expense tracker designed around **s
 - **Spending Feed & Top Places** — Filterable daily feed with live search by place or line item, stacked category breakdown chart, and expandable merchant ranking comparing spending vs. the previous month.
 - **Dedicated Subscriptions Manager** — Keep recurring services (ChatGPT, iCloud, Spotify, YouTube, Netflix, Megogo, etc.) separate from daily receipts while automatically factoring them into your daily budget.
 - **Brand Identity & Motion System** — 30+ vector brand SVG icons with branded 3-stop gradient receipt headers, interactive swipe-down bottom sheets, Light & Dark themes, and subtle sand-particle micro-interactions across all screens.
-- **Account Sync & Demo Mode** — Email/password authentication and profile personalization (name, email, password, language preference) backed by Supabase PostgreSQL with Row-Level Security (RLS), plus an instant one-tap **Demo mode** stored locally.
+- **Account Sync & Personalization** — Email/password authentication and profile settings (name, email, password, language preference) backed by Supabase PostgreSQL with Row-Level Security (RLS).
 - **Bilingual UI (UA / EN)** — Full Ukrainian (default) and English localization synced to the user's account.
 
 ---
