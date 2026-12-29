@@ -1,4 +1,4 @@
-const CACHE_NAME = 'checkly-shell-v6';
+const CACHE_NAME = 'checkly-shell-v7';
 const CORE_ASSETS = ['/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -24,6 +24,15 @@ self.addEventListener('activate', (event) => {
             .then(() => self.clients.claim()),
     );
 });
+
+const cacheResponse = async (request, response) => {
+    try {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response);
+    } catch {
+        return;
+    }
+};
 
 self.addEventListener('fetch', (event) => {
     const { request } = event;
@@ -52,9 +61,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
         fetch(request)
             .then((response) => {
-                if (response && response.status === 200 && response.type === 'basic') {
-                    const copy = response.clone();
-                    caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+                if (response?.status === 200 && response.type === 'basic') {
+                    event.waitUntil(cacheResponse(request, response.clone()));
                 }
                 return response;
             })

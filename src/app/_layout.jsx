@@ -36,13 +36,15 @@ const AppNavigator = () => {
                 window.location.hostname === '127.0.0.1';
 
             if (isLocalhost) {
-                navigator.serviceWorker.getRegistrations().then((regs) => {
-                    regs.forEach((reg) => reg.unregister());
-                });
+                navigator.serviceWorker
+                    .getRegistrations()
+                    .then((regs) => Promise.all(regs.map((reg) => reg.unregister())))
+                    .catch(() => {});
                 if ('caches' in window) {
-                    window.caches.keys().then((keys) => {
-                        keys.forEach((key) => window.caches.delete(key));
-                    });
+                    window.caches
+                        .keys()
+                        .then((keys) => Promise.all(keys.map((key) => window.caches.delete(key))))
+                        .catch(() => {});
                 }
             } else {
                 navigator.serviceWorker.register('/sw.js').catch(() => {});

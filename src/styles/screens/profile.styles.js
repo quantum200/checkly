@@ -1,5 +1,12 @@
 import styled from 'styled-components/native';
 
+export {
+    TextField as Input,
+    ChipsRow,
+    ChipButton as Chip,
+    ChipLabel as ChipText,
+} from '../sheet.styles';
+
 export const Screen = styled.View`
     flex: 1;
     background-color: ${(props) => props.theme.colors.bg};
@@ -87,39 +94,6 @@ export const FieldLabel = styled.Text`
     font-weight: 500;
     color: ${(props) => props.theme.colors.textSecondary};
     margin-top: 4px;
-    ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
-`;
-
-export const Input = styled.TextInput`
-    background-color: ${(props) => props.theme.colors.surface};
-    border-radius: ${(props) => props.theme.radii.md}px;
-    padding: 12px 14px;
-    font-size: 15px;
-    color: ${(props) => props.theme.colors.text};
-    ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
-`;
-
-export const ChipsRow = styled.View`
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 6px;
-`;
-
-export const Chip = styled.Pressable`
-    padding: 8px 13px;
-    border-radius: ${(props) => props.theme.radii.pill}px;
-    background-color: ${(props) =>
-        props.$active ? props.theme.colors.accentSoft : props.theme.colors.surface};
-    border-width: 1px;
-    border-color: ${(props) =>
-        props.$active ? props.theme.colors.accentBorder : 'transparent'};
-`;
-
-export const ChipText = styled.Text`
-    font-size: 12px;
-    font-weight: 600;
-    color: ${(props) =>
-        props.$active ? props.theme.colors.accent : props.theme.colors.textSecondary};
     ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
 `;
 

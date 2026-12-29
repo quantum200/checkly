@@ -1,18 +1,20 @@
 import styled from 'styled-components/native';
 
-export const ModalBackdrop = styled.View`
-    flex: 1;
-    justify-content: flex-end;
-    align-items: center;
-`;
-
-export const BackdropDismiss = styled.Pressable`
-    position: absolute;
-    top: 0px;
-    left: 0px;
-    right: 0px;
-    bottom: 0px;
-`;
+export {
+    ModalBackdrop,
+    BackdropDismiss,
+    TwoColRow as TwoCol,
+    ColHalf as Col,
+    SpacedFieldLabel as Label,
+    TextField as Input,
+    ChipsRow as ChipsWrap,
+    ChipButton as Chip,
+    ChipLabel as ChipText,
+    DeleteBtn,
+    DeleteBtnText,
+    PrimaryActionBtn as SaveBtn,
+    PrimaryActionText as SaveBtnText,
+} from '../../styles/sheet.styles';
 
 export const BrandHeaderBanner = styled.View`
     position: relative;
@@ -106,57 +108,6 @@ export const BodyPad = styled.View`
     padding: 6px 20px 28px 20px;
 `;
 
-export const TwoCol = styled.View`
-    flex-direction: row;
-    gap: 10px;
-`;
-
-export const Col = styled.View`
-    flex: 1;
-`;
-
-export const Label = styled.Text`
-    font-size: 12px;
-    font-weight: 500;
-    color: ${(props) => props.theme.colors.textSecondary};
-    margin-bottom: 6px;
-    margin-top: 12px;
-    ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
-`;
-
-export const Input = styled.TextInput`
-    background-color: ${(props) => props.theme.colors.surface};
-    border-radius: ${(props) => props.theme.radii.md}px;
-    padding: 12px 14px;
-    font-size: 15px;
-    color: ${(props) => props.theme.colors.text};
-    ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
-`;
-
-export const ChipsWrap = styled.View`
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 6px;
-`;
-
-export const Chip = styled.Pressable`
-    padding: 8px 12px;
-    border-radius: ${(props) => props.theme.radii.pill}px;
-    background-color: ${(props) =>
-        props.$active ? props.theme.colors.accentSoft : props.theme.colors.surface};
-    border-width: 1px;
-    border-color: ${(props) =>
-        props.$active ? props.theme.colors.accentBorder : 'transparent'};
-`;
-
-export const ChipText = styled.Text`
-    font-size: 12px;
-    font-weight: 600;
-    color: ${(props) =>
-        props.$active ? props.theme.colors.accent : props.theme.colors.textSecondary};
-    ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
-`;
-
 export const ItemsCard = styled.View`
     background-color: ${(props) => props.theme.colors.surface};
     border-radius: ${(props) => props.theme.radii.md}px;
@@ -189,39 +140,4 @@ export const FooterActions = styled.View`
     flex-direction: row;
     gap: 10px;
     margin-top: 20px;
-`;
-
-export const DeleteBtn = styled.Pressable`
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 13px 16px;
-    border-radius: ${(props) => props.theme.radii.pill}px;
-    background-color: ${(props) =>
-        props.$confirm ? props.theme.colors.danger : props.theme.colors.dangerBg};
-`;
-
-export const DeleteBtnText = styled.Text`
-    font-size: 14px;
-    font-weight: 600;
-    color: ${(props) =>
-        props.$confirm ? '#FFFFFF' : props.theme.colors.danger};
-    ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
-`;
-
-export const SaveBtn = styled.Pressable`
-    flex: 1;
-    padding: 13px 18px;
-    border-radius: ${(props) => props.theme.radii.pill}px;
-    background-color: ${(props) => props.theme.colors.accent};
-    align-items: center;
-    justify-content: center;
-`;
-
-export const SaveBtnText = styled.Text`
-    font-size: 14px;
-    font-weight: 600;
-    color: ${(props) => props.theme.colors.accentText};
-    ${(props) => (props.theme.fontFamily ? `font-family: ${props.theme.fontFamily};` : '')}
 `;
